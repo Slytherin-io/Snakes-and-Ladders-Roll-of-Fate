@@ -13,13 +13,13 @@ public enum CharacterClass {
     TURTLE(
         "Turtle", "Iron Guardian", 120, 4, 7, 5,
         "Iron Shell: Heavy armor and natural resilience against hazards.",
-        "Turtle Shell Buckler", "+3 DEF (1 Turn Buff)",
+        "Turtle Shell Buckler", "+3 DEF (Ready for battle & ward)",
         "Iron Fortress", "Block all damage and riposte!" // <--- NEW SKILL DATA
     ),
     FOX(
         "Fox", "Cunning Trickster", 95, 7, 3, 20,
         "Silver Tongue: Sharp offensive instincts and keen survival senses.",
-        "Fox's Hunting Fang", "+3 ATK (1 Turn Buff)",
+        "Fox's Hunting Fang", "+3 ATK (Ready for next battle)",
         "Vital Strike", "Guaranteed critical hit!" // <--- NEW SKILL DATA
     ),
     RACCOON(
@@ -94,9 +94,9 @@ public enum CharacterClass {
             case CAT:
                 return Item.createConsumable(startingItemName, EventEffectType.MOVE, 2, startingItemDescription);
             case TURTLE:
-                return Item.createEquipment(startingItemName, EventEffectType.DEFENSE, 3, 3, 3, startingItemDescription);
+                return Item.createEquipment(startingItemName, EventEffectType.DEFENSE, 3, 1, 1, startingItemDescription);
             case FOX:
-                return Item.createEquipment(startingItemName, EventEffectType.ATTACK, 3, 3, 3, startingItemDescription);
+                return Item.createEquipment(startingItemName, EventEffectType.ATTACK, 3, 1, 1, startingItemDescription);
             case RACCOON:
                 return Item.createConsumable(startingItemName, EventEffectType.HEALTH, 25, startingItemDescription);
             default:

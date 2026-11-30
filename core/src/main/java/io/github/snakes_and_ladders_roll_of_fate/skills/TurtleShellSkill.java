@@ -42,6 +42,11 @@ public class TurtleShellSkill implements ClassSkill {
 
     @Override
     public int getMaxCooldown() {
+        return 5;
+    }
+
+    @Override
+    public int getCombatMaxCooldown() {
         return 4;
     }
 

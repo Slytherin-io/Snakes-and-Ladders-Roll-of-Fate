@@ -46,6 +46,11 @@ public class FoxCunningSkill implements ClassSkill {
     }
 
     @Override
+    public int getCombatMaxCooldown() {
+        return 3;
+    }
+
+    @Override
     public boolean canUse(Player player) {
         return player != null && player.getHealth() > 0 && player.getPosition() < 100;
     }
@@ -75,9 +80,9 @@ public class FoxCunningSkill implements ClassSkill {
             return new SkillResult(false, "No valid target.");
         }
         int baseDmg = Math.max(1, player.getAttack() - enemy.getDefense());
-        int foxDmg = baseDmg * 2;
+        int foxDmg = Math.max(2, baseDmg * 2 + 5);
         enemy.setHealth(Math.max(0, enemy.getHealth() - foxDmg));
         battleSystem.notifyDamageDealt(player, enemy, foxDmg, true, false);
-        return new SkillResult(true, "GUARANTEED CRIT! You strike a vital weak point for " + foxDmg + " damage!");
+        return new SkillResult(true, "VITAL STRIKE! Guaranteed critical hit for " + foxDmg + " damage!");
     }
 }

@@ -18,6 +18,7 @@ import java.util.Scanner;
  */
 public class SnakeTile extends Tile {
     private int destination;
+    private Item lastPendingLoot = null;
     private static final Random random = new Random();
     private static final Scanner scanner = new Scanner(System.in);
 
@@ -101,14 +102,14 @@ public class SnakeTile extends Tile {
         if (act == 1) {
             return (random.nextBoolean())
                 ? Item.createConsumable("Venom Coating Vial", EventEffectType.ATTACK, 4, "+4 ATK (Serpent venom for 1 combat)")
-                : Item.createEquipment("Serpent Scale Buckler", EventEffectType.DEFENSE, 2, 2, 4, "+2 DEF (Tough viper hide shield)");
+                : Item.createEquipment("Serpent Scale Buckler", EventEffectType.DEFENSE, 2, 1, 1, "+2 DEF (Tough viper hide shield)");
         } else if (act == 2) {
             return (random.nextBoolean())
-                ? Item.createEquipment("Shed Serpent Skin", EventEffectType.HEALTH, 30, 2, 4, "+30 Max HP Ward & Camouflage")
-                : Item.createEquipment("Crag Carapace Plate", EventEffectType.DEFENSE, 3, 2, 5, "+3 DEF (Crag serpent forged plate)");
+                ? Item.createEquipment("Shed Serpent Skin", EventEffectType.HEALTH, 30, 1, 1, "+30 Max HP Ward & Camouflage")
+                : Item.createEquipment("Crag Carapace Plate", EventEffectType.DEFENSE, 3, 1, 1, "+3 DEF (Crag serpent forged plate)");
         } else {
             return (random.nextBoolean())
-                ? Item.createEquipment("Apex Serpent Fang", EventEffectType.ATTACK, 6, 3, 5, "+6 ATK (Apex celestial serpent venom blade)")
+                ? Item.createEquipment("Apex Serpent Fang", EventEffectType.ATTACK, 6, 1, 1, "+6 ATK (Apex celestial serpent venom blade)")
                 : Item.createConsumable("Heart of Magma", EventEffectType.HEALTH, 60, "Restores 60 HP and stokes fierce inner fire");
         }
     }
@@ -129,8 +130,11 @@ public class SnakeTile extends Tile {
 
                 Item loot = createSnakeSlayerLoot(getPosition());
                 boolean added = player.addItem(loot);
+                if (!added) {
+                    this.lastPendingLoot = loot;
+                }
                 String msg = "VICTORY! Slayed " + snake.getEnemyType() + "! +" + expGained + " EXP | Perm +1 ATK & +5 Max HP!";
-                msg += added ? " | Loot: " + loot.getName() : " | Satchel full - loot lost!";
+                msg += added ? " | Loot: " + loot.getName() : " | Satchel full - swap available on board!";
                 return msg;
             }
             case ESCAPED:
@@ -159,5 +163,13 @@ public class SnakeTile extends Tile {
 
     public int getSnakeHealth() {
         return 15 + (getPosition() / 2);
+    }
+
+    public Item getLastPendingLoot() {
+        return lastPendingLoot;
+    }
+
+    public void clearLastPendingLoot() {
+        this.lastPendingLoot = null;
     }
 }

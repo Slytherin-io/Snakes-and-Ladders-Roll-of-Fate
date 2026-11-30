@@ -253,7 +253,7 @@ public class BattleScreen implements Screen {
     private int leaveFocusIdx = 0;
 
     // UI Elements
-    private Label topBannerLabel, battleLogLabel, playerHpLabel, enemyHpLabel, enemyNameLabel;
+    private Label topBannerLabel, battleLogLabel, playerHpLabel, playerStatusLabel, enemyHpLabel, enemyNameLabel;
     private Table topBannerWrap, topBannerBox, playerHpWrap, enemyHpWrap;
     private Table battleLogContainer;
     private TextButton btnAttack, btnDefend, btnItem, btnEscape, btnSkill, continueBtn;
@@ -925,7 +925,12 @@ public class BattleScreen implements Screen {
         Table pBox = new Table();
         Label pName = new Label(player.getName().toUpperCase(), new Label.LabelStyle(playerTagFont, Color.valueOf("#361704")));
         pBox.add(pName).left().row();
-        pBox.add(playerHpLabel).left();
+        Table hpRow = new Table();
+        hpRow.add(playerHpLabel).left();
+        playerStatusLabel = new Label("", new Label.LabelStyle(miniFont, Color.valueOf("#ff7043")));
+        playerStatusLabel.setVisible(false);
+        hpRow.add(playerStatusLabel).left().padLeft(8);
+        pBox.add(hpRow).left();
         pPill.add(pBox).pad(8, 20, 8, 20);
 
         playerHpWrap = new Table();
@@ -1019,15 +1024,10 @@ public class BattleScreen implements Screen {
                         return;
                     }
                     startPlayerSkillAnimation();
-                if (battleSystem.getCurrentState() == BattleState.PLAYER_TURN && playerLungeTimer <= 0f && enemyLungeTimer <= 0f) {
-                    if (game.getAudioManager() != null) game.getAudioManager().playSound(AudioManager.SoundEffect.LEVEL_UP);
-                    if (player.getCharacterClass() == CharacterClass.TURTLE){
-                        spawnFloatingText(PLAYER_X, CHAR_DRAW_Y + 160f, "GUARD AND RIPOSTE", Color.valueOf("#ffd54f"), false);}
-                    battleSystem.onPlayerUseSkill();
                     syncUi();
                 }
             }
-        }});
+        });
 
         // Item Listener
         btnItem.addListener(new ChangeListener() {
@@ -1132,9 +1132,11 @@ public class BattleScreen implements Screen {
                 if (isEpilogueDialogueActive) {
                     finishDawnWardenEpilogue();
                 } else if (isPaleShepherdBattle()) {
-                    finishPaleShepherdIntro(0, 0, "The Pale Shepherd raises his crook in quiet contemplation.");
+                    introBeatIndex = 2;
+                    refreshPaleShepherdIntroBeat();
                 } else {
-                    finishDawnWardenIntro(0, 0, "The Dawn Warden descends before you to test your spirit!");
+                    introBeatIndex = 2;
+                    refreshDawnWardenIntroBeat();
                 }
             }
         });
@@ -1724,6 +1726,16 @@ public class BattleScreen implements Screen {
             }
         });
 
+        TextButton howToPlayBtn = new TextButton("HOW TO PLAY", menuBtnStyle);
+        UIUtils.addScaleHoverEffect(howToPlayBtn);
+        howToPlayBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (game.getAudioManager() != null) game.getAudioManager().playSound(AudioManager.SoundEffect.CLICK);
+                game.setScreen(new HowToPlayScreen(game, BattleScreen.this));
+            }
+        });
+
         TextButton settingsBtn = new TextButton("SETTINGS", menuBtnStyle);
         UIUtils.addScaleHoverEffect(settingsBtn);
         settingsBtn.addListener(new ChangeListener() {
@@ -1746,12 +1758,14 @@ public class BattleScreen implements Screen {
 
         pauseFocusables.clear();
         pauseFocusables.add(resumeBtn);
+        pauseFocusables.add(howToPlayBtn);
         pauseFocusables.add(settingsBtn);
         pauseFocusables.add(leaveBtn);
 
-        pauseContent.add(resumeBtn).size(340, 52).padBottom(12).center().row();
-        pauseContent.add(settingsBtn).size(340, 52).padBottom(12).center().row();
-        pauseContent.add(leaveBtn).size(340, 52).padBottom(16).center().row();
+        pauseContent.add(resumeBtn).size(340, 50).padBottom(10).center().row();
+        pauseContent.add(howToPlayBtn).size(340, 50).padBottom(10).center().row();
+        pauseContent.add(settingsBtn).size(340, 50).padBottom(10).center().row();
+        pauseContent.add(leaveBtn).size(340, 50).padBottom(14).center().row();
 
         Label escTip = new Label("Press ESC or P to resume", new Label.LabelStyle(pauseTipFont, Color.valueOf("#54280e")));
         escTip.setAlignment(Align.center);
@@ -2032,6 +2046,17 @@ public class BattleScreen implements Screen {
 
         int maxHp = player.getMaxHealth();
         playerHpLabel.setText("HP: " + Math.max(0, player.getHealth()) + " / " + maxHp);
+        if (playerStatusLabel != null) {
+            if (battleSystem != null && battleSystem.getPlayerPoisonTurns() > 0) {
+                String dotLabel = battleSystem.getPlayerDotLabel();
+                int turns = battleSystem.getPlayerPoisonTurns();
+                playerStatusLabel.setText("[" + dotLabel.toUpperCase() + " " + turns + "T]");
+                playerStatusLabel.setColor(dotLabel.contains("Solar") ? Color.valueOf("#ff7043") : Color.valueOf("#86efac"));
+                playerStatusLabel.setVisible(true);
+            } else {
+                playerStatusLabel.setVisible(false);
+            }
+        }
         enemyHpLabel.setText("HP: " + Math.max(0, enemy.getHealth()) + " / " + enemyMaxHp);
 
         // Lock buttons during enemy turn, animation, or end
@@ -2128,7 +2153,7 @@ public class BattleScreen implements Screen {
                 if (o == BattleOutcome.VICTORY) {
                     outcomeMessage = "The Pale Shepherd yields with a soft nod, dissolving into gentle mist.";
                 } else if (o == BattleOutcome.ESCAPED) {
-                    outcomeMessage = "You slipped past The Pale Shepherd! (-5 HP Parting Wound)";
+                    outcomeMessage = "You slipped past The Pale Shepherd! (-15 HP Parting Wound)";
                 } else {
                     outcomeMessage = "The Pale Shepherd gently carries your spirit.";
                 }
@@ -2152,13 +2177,13 @@ public class BattleScreen implements Screen {
                     modalTitleLabel.setColor(Color.valueOf("#ffd54f"));
                     modalSubtitleLabel.setText("THE PALE SHEPHERD BESTOWS HIS GENTLE BLESSING");
 
-                    rewardExpLabel.setText("+100 EXP  |  Full Health Restored  |  Permanent +10 Max HP & +1 ATK");
+                    rewardExpLabel.setText("Full Health Restored  |  Death Repelled 15 Tiles");
                     rewardExpLabel.setColor(Color.valueOf("#69f0ae"));
 
                     rewardLootLabel.setText("Acquired: Pale Shepherd's Crook (+4 DEF)  |  Reaper Paused 3 Rounds");
                     rewardLootLabel.setColor(Color.valueOf("#ffd54f"));
 
-                    rewardStatusLabel.setText("Hero Health: " + (player.getMaxHealth() + 10) + " / " + (player.getMaxHealth() + 10) + " HP (Fully Restored & Empowered)");
+                    rewardStatusLabel.setText("Hero Health: " + player.getMaxHealth() + " / " + player.getMaxHealth() + " HP (Fully Restored)");
                     rewardStatusLabel.setColor(Color.valueOf("#ffe0b2"));
 
                     continueBtn.setText("RESUME ASCENT");
@@ -2176,16 +2201,16 @@ public class BattleScreen implements Screen {
                     modalTitleLabel.setColor(Color.valueOf("#ffb74d"));
                     modalSubtitleLabel.setText("YOU SLIPPED AWAY FROM THE PALE SHEPHERD!");
 
-                    rewardExpLabel.setText("Suffered light parting wound (-5 HP)");
+                    rewardExpLabel.setText("Desperate flight from the shadows (-15 HP)");
                     rewardExpLabel.setColor(Color.valueOf("#ff8a80"));
 
-                    rewardLootLabel.setText("Scrambled 3 tiles ahead! Shepherd paused for 1 round.");
+                    rewardLootLabel.setText("Held your ground! Shepherd paused for 1 round.");
                     rewardLootLabel.setColor(Color.valueOf("#ffd54f"));
 
-                    rewardStatusLabel.setText("Hero Health: " + Math.max(1, player.getHealth() - 5) + " / " + maxHp + " HP");
+                    rewardStatusLabel.setText("Hero Health: " + Math.max(1, player.getHealth() - 15) + " / " + maxHp + " HP");
                     rewardStatusLabel.setColor(Color.valueOf("#ffe0b2"));
 
-                    continueBtn.setText("SCRAMBLE AHEAD");
+                    continueBtn.setText("RESUME ASCENT");
                     continueBtn.getStyle().up = UIUtils.createRoundedDrawable(340, 62, 14, Color.valueOf("#854b25"), Color.valueOf("#54280e"), 2);
                     continueBtn.getStyle().over = UIUtils.createRoundedDrawable(340, 62, 14, Color.valueOf("#a66032"), Color.valueOf("#854b25"), 2);
                     if (continueBtnCell != null) continueBtnCell.width(340);
@@ -2245,18 +2270,18 @@ public class BattleScreen implements Screen {
                     continueBtn.getStyle().over = UIUtils.createRoundedDrawable(340, 62, 14, Color.valueOf("#388e3c"), Color.valueOf("#2e7d32"), 2);
                     if (continueBtnCell != null) continueBtnCell.width(340);
                 } else {
-                    topBannerLabel.setText("REST AT THE SUMMIT");
-                    modalTitleLabel.setText("PEACEFUL SLEEP");
-                    modalTitleLabel.setColor(Color.valueOf("#ffa726"));
-                    modalSubtitleLabel.setText("YOUR SPIRIT RESTS TRANQUIL ATOP THE SPIRE OF FATE");
+                    topBannerLabel.setText("FALLEN AT THE SUMMIT");
+                    modalTitleLabel.setText("DEFEAT — FALLEN AT THE SUMMIT");
+                    modalTitleLabel.setColor(Color.valueOf("#e57373"));
+                    modalSubtitleLabel.setText("YOUR SPIRIT RESTS ATOP THE SPIRE OF FATE (Tip: Defend to douse Solar Burn)");
 
-                    rewardExpLabel.setText("The Dawn Warden covers you with a warm blanket of rest.");
+                    rewardExpLabel.setText("The solar flames proved overwhelming on the threshold of rebirth.");
                     rewardExpLabel.setColor(Color.valueOf("#ffb74d"));
 
-                    rewardLootLabel.setText("The long climb has ended. No more cold, no more pain.");
+                    rewardLootLabel.setText("Tip: Use DEFEND to halve incoming damage and instantly extinguish Solar Burn!");
                     rewardLootLabel.setColor(Color.valueOf("#ffffff"));
 
-                    rewardStatusLabel.setText("Hero Status: At Peace (0 / " + maxHp + " HP)");
+                    rewardStatusLabel.setText("Hero Status: Defeated at the Summit (0 / " + maxHp + " HP)");
                     rewardStatusLabel.setColor(Color.valueOf("#cfd8dc"));
 
                     if (game.getPlayers().size() <= 1 || game.isPartyWiped()) {

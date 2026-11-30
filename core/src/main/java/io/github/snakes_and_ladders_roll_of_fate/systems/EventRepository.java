@@ -162,6 +162,7 @@ public class EventRepository {
         shrine.addChoice(choiceDeck.get(0));
         shrine.addChoice(choiceDeck.get(1));
         shrine.addChoice(choiceDeck.get(2));
+        shrine.addChoice(EventChoice.createCleanseCurseChoice("[Purify in Sacred Font] Bathe in consecrated springs to cleanse all Cursed Burdens"));
 
         return shrine;
     }

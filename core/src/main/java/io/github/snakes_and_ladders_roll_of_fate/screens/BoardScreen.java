@@ -613,6 +613,11 @@ public class BoardScreen implements Screen {
                 if (current != null) {
                     topBannerLabel.setText(current.getName().toUpperCase() + " SLAYED THE SERPENT! REAPER REPELLED! ADRENALINE SURGE: ROLL AGAIN!");
                 }
+                if (pendingBattleTile != null && pendingBattleTile.getLastPendingLoot() != null && current != null) {
+                    Item pendingLoot = pendingBattleTile.getLastPendingLoot();
+                    pendingBattleTile.clearLastPendingLoot();
+                    showItemSwapPrompt(current, pendingLoot);
+                }
                 turnState = TurnState.WAITING_FOR_ROLL;
                 rollButton.setColor(1f, 1f, 1f, 1f);
             } else if (pendingBattleOutcome == BattleOutcome.DEFEAT) {
@@ -640,20 +645,17 @@ public class BoardScreen implements Screen {
             if (pendingBossEnemy.getEnemyType() != null && pendingBossEnemy.getEnemyType().contains("Pale Shepherd")) {
                 if (pendingBattleOutcome == BattleOutcome.VICTORY) {
                     if (current != null) {
-                        current.gainExperience(100);
-                        current.modifyMaxHealth(10);
-                        current.setAttack(current.getBaseAttack() + 1);
                         current.setHealth(current.getMaxHealth());
 
                         Item shepherdRelic = Item.createEquipment(
                             "Pale Shepherd's Crook",
                             EventEffectType.DEFENSE,
-                            4, 3, 3,
+                            4, 1, 1,
                             "+4 DEF (Warding staff of the mountain wanderer)"
                         );
                         boolean added = current.addItem(shepherdRelic);
                         String relicNote = added ? " ACQUIRED: PALE SHEPHERD'S CROOK!" : "";
-                        topBannerLabel.setText(current.getName().toUpperCase() + " TRIUMPHED OVER DEATH! FULL HEAL, +10 MAX HP, +1 ATK, +100 EXP!" + relicNote);
+                        topBannerLabel.setText(current.getName().toUpperCase() + " REPELLED DEATH! FULL HEAL & REAPER PAUSED 3 ROUNDS!" + relicNote);
                         if (!added) {
                             showItemSwapPrompt(current, shepherdRelic);
                         }
@@ -667,16 +669,13 @@ public class BoardScreen implements Screen {
                     turnState = TurnState.WAITING_FOR_ROLL;
                     rollButton.setColor(1f, 1f, 1f, 1f);
                 } else if (pendingBattleOutcome == BattleOutcome.ESCAPED) {
-                    // Parting blow taken: -5 HP
                     if (current != null) {
-                        current.setHealth(Math.max(1, current.getHealth() - 5));
+                        current.setHealth(Math.max(1, current.getHealth() - 15));
+                        topBannerLabel.setText(current.getName().toUpperCase() + " SLIPPED PAST THE SHEPHERD! (-15 HP DESPERATE FLIGHT)!");
                     }
                     game.setShepherdPauseRounds(1);
-                    int scrambleDest = (current != null) ? Math.min(99, current.getPosition() + 3) : 1;
-                    if (current != null) {
-                        topBannerLabel.setText(current.getName().toUpperCase() + " SCRAMBLED PAST THE SHEPHERD! (-5 HP, +3 TILES AHEAD)!");
-                    }
-                    startSpecialMove(curPos, scrambleDest, false);
+                    turnState = TurnState.WAITING_FOR_ROLL;
+                    rollButton.setColor(1f, 1f, 1f, 1f);
                 } else {
                     if (current != null) {
                         topBannerLabel.setText(current.getName().toUpperCase() + " HAS BEEN CLAIMED BY THE PALE SHEPHERD...");
@@ -1335,10 +1334,28 @@ public class BoardScreen implements Screen {
                     }
                     dicePickerPopup.setVisible(false);
                     Player p = game.getCurrentPlayer();
+                    int rollVal = chosenFace;
+                    StringBuilder modNote = new StringBuilder(" (GOLDEN DIE)");
                     if (p != null) {
                         p.setPendingDiceChoice(false);
+                        if (p.isSerpentWhispererActive()) {
+                            rollVal += 2;
+                            p.setSerpentWhispererActive(false);
+                            modNote.append(" (+2 FOX SPRINT)");
+                        }
+                        int cap = p.getMaxDiceRollCap();
+                        if (cap > 0) {
+                            if (rollVal > cap) rollVal = cap;
+                            p.setMaxDiceRollCap(0);
+                            modNote.append(" (CAPPED MAX ").append(cap).append(")");
+                        }
+                        int curseMod = p.getCurseDiceModifier();
+                        if (curseMod != 0) {
+                            rollVal = Math.max(1, rollVal + curseMod);
+                            modNote.append(" (").append(curseMod).append(" CURSE)");
+                        }
                     }
-                    resolveDiceRollResult(chosenFace, " (GOLDEN DIE)");
+                    resolveDiceRollResult(rollVal, modNote.toString());
                 }
             });
 
@@ -1448,18 +1465,21 @@ public class BoardScreen implements Screen {
                 subInfo.add(effectLbl).width(215).left();
                 infoTable.add(subInfo).padTop(3).left();
 
-                // Fixed width table (350px) + expanding spacer prevents any text overflow from touching USE button
-                slotRow.add(infoTable).width(350).left();
+                // Fixed width table (330px) + expanding spacer prevents any text overflow from touching action buttons
+                slotRow.add(infoTable).width(330).left();
                 slotRow.add().expandX();
+
+                Table btnCol = new Table();
+                btnCol.right();
 
                 // USE button (Disabled cleanly for passive Curses or insufficient HP on blood-cost items)
                 boolean lethalSelfCost = (item.getSecondaryEffectType() == EventEffectType.HEALTH
                     && item.getSecondaryEffectValue() < 0
                     && player.getHealth() + item.getSecondaryEffectValue() <= 0);
                 TextButton.TextButtonStyle useStyle = new TextButton.TextButtonStyle();
-                useStyle.up = UIUtils.createRoundedDrawable(88, 42, 10,
+                useStyle.up = UIUtils.createRoundedDrawable(72, 40, 10,
                     isCurse ? Color.valueOf("#7f1d1d") : Color.valueOf("#2e7d32"));
-                useStyle.over = UIUtils.createRoundedDrawable(88, 42, 10,
+                useStyle.over = UIUtils.createRoundedDrawable(72, 40, 10,
                     isCurse ? Color.valueOf("#7f1d1d") : Color.valueOf("#388e3c"));
                 useStyle.font = playerTagFont;
                 useStyle.fontColor = Color.WHITE;
@@ -1483,25 +1503,61 @@ public class BoardScreen implements Screen {
                     useBtn.setDisabled(true);
                     useBtn.setTouchable(Touchable.disabled);
                     useBtn.setColor(1f, 0.8f, 0.8f, 0.75f);
-                } else if (lethalSelfCost) {
-                    useBtn.setText("LOW HP");
-                    useBtn.setDisabled(true);
-                    useBtn.setTouchable(Touchable.disabled);
-                    useBtn.setColor(1f, 1f, 1f, 0.45f);
-                } else if (turnState != TurnState.WAITING_FOR_ROLL || itemUsedThisTurn) {
-                    useBtn.setText(itemUsedThisTurn ? "USED" : "WAIT");
-                    useBtn.setDisabled(true);
-                    useBtn.setTouchable(Touchable.disabled);
-                    useBtn.setColor(1f, 1f, 1f, 0.35f);
+                    btnCol.add(useBtn).size(88, 40).right();
                 } else {
-                    useBtn.setText("USE");
-                    useBtn.setDisabled(false);
-                    useBtn.setTouchable(Touchable.enabled);
-                    useBtn.setColor(Color.WHITE);
-                    inventoryFocusables.add(useBtn);
+                    if (lethalSelfCost) {
+                        useBtn.setText("LOW HP");
+                        useBtn.setDisabled(true);
+                        useBtn.setTouchable(Touchable.disabled);
+                        useBtn.setColor(1f, 1f, 1f, 0.45f);
+                    } else if (turnState != TurnState.WAITING_FOR_ROLL || itemUsedThisTurn) {
+                        useBtn.setText(itemUsedThisTurn ? "USED" : "WAIT");
+                        useBtn.setDisabled(true);
+                        useBtn.setTouchable(Touchable.disabled);
+                        useBtn.setColor(1f, 1f, 1f, 0.35f);
+                    } else {
+                        useBtn.setText("USE");
+                        useBtn.setDisabled(false);
+                        useBtn.setTouchable(Touchable.enabled);
+                        useBtn.setColor(Color.WHITE);
+                        inventoryFocusables.add(useBtn);
+                    }
+                    btnCol.add(useBtn).size(72, 40).padRight(6);
+
+                    // DROP button for non-curse items
+                    TextButton.TextButtonStyle dropStyle = new TextButton.TextButtonStyle();
+                    dropStyle.up = UIUtils.createRoundedDrawable(62, 40, 10, Color.valueOf("#6b2121"), Color.valueOf("#992b2b"), 1);
+                    dropStyle.over = UIUtils.createRoundedDrawable(62, 40, 10, Color.valueOf("#8b2b2b"), Color.valueOf("#b83737"), 1);
+                    dropStyle.font = playerTagFont;
+                    dropStyle.fontColor = Color.valueOf("#ffdada");
+
+                    TextButton dropBtn = new TextButton("DROP", dropStyle);
+                    UIUtils.addScaleHoverEffect(dropBtn);
+
+                    dropBtn.addListener(new ChangeListener() {
+                        @Override
+                        public void changed(ChangeEvent event, Actor actor) {
+                            if (game.getAudioManager() != null) {
+                                game.getAudioManager().playSound(AudioManager.SoundEffect.CLICK);
+                            }
+                            player.getInventory().removeItem(slotIndex);
+                            refreshInventoryUI();
+                        }
+                    });
+
+                    if (turnState != TurnState.WAITING_FOR_ROLL) {
+                        dropBtn.setDisabled(true);
+                        dropBtn.setTouchable(Touchable.disabled);
+                        dropBtn.setColor(1f, 1f, 1f, 0.35f);
+                    } else {
+                        dropBtn.setDisabled(false);
+                        dropBtn.setTouchable(Touchable.enabled);
+                        dropBtn.setColor(Color.WHITE);
+                    }
+                    btnCol.add(dropBtn).size(62, 40);
                 }
 
-                slotRow.add(useBtn).size(88, 42).right();
+                slotRow.add(btnCol).right();
             } else {
                 // Empty Slot with clear container styling and label
                 slotRow.setBackground(UIUtils.createRoundedDrawable(580, 80, 12, Color.valueOf("#2a1204cc"), Color.valueOf("#54280e88"), 1));
@@ -1901,6 +1957,16 @@ public class BoardScreen implements Screen {
             }
         });
 
+        TextButton howToPlayBtn = new TextButton("HOW TO PLAY", menuBtnStyle);
+        UIUtils.addScaleHoverEffect(howToPlayBtn);
+        howToPlayBtn.addListener(new ChangeListener() {
+            @Override
+            public void changed(ChangeEvent event, Actor actor) {
+                if (game.getAudioManager() != null) game.getAudioManager().playSound(AudioManager.SoundEffect.CLICK);
+                game.setScreen(new HowToPlayScreen(game, BoardScreen.this));
+            }
+        });
+
         TextButton settingsBtn = new TextButton("SETTINGS", menuBtnStyle);
         UIUtils.addScaleHoverEffect(settingsBtn);
         settingsBtn.addListener(new ChangeListener() {
@@ -1923,12 +1989,14 @@ public class BoardScreen implements Screen {
 
         pauseFocusables.clear();
         pauseFocusables.add(resumeBtn);
+        pauseFocusables.add(howToPlayBtn);
         pauseFocusables.add(settingsBtn);
         pauseFocusables.add(leaveBtn);
 
-        pauseContent.add(resumeBtn).size(340, 52).padBottom(12).center().row();
-        pauseContent.add(settingsBtn).size(340, 52).padBottom(12).center().row();
-        pauseContent.add(leaveBtn).size(340, 52).padBottom(16).center().row();
+        pauseContent.add(resumeBtn).size(340, 50).padBottom(10).center().row();
+        pauseContent.add(howToPlayBtn).size(340, 50).padBottom(10).center().row();
+        pauseContent.add(settingsBtn).size(340, 50).padBottom(10).center().row();
+        pauseContent.add(leaveBtn).size(340, 50).padBottom(14).center().row();
 
         Label escTip = new Label("Press ESC or P to resume", new Label.LabelStyle(pauseTipFont, Color.valueOf("#54280e")));
         escTip.setAlignment(Align.center);
@@ -3555,9 +3623,10 @@ public class BoardScreen implements Screen {
         Player player = game.getCurrentPlayer();
         if (player == null) return;
 
-        currentRollValue = MathUtils.clamp(finalRoll, 1, 6);
-        if (diceIcon != null && diceDrawables[currentRollValue] != null) {
-            diceIcon.setDrawable(diceDrawables[currentRollValue]);
+        currentRollValue = Math.max(1, finalRoll);
+        int iconFace = Math.min(6, currentRollValue);
+        if (diceIcon != null && diceDrawables[iconFace] != null) {
+            diceIcon.setDrawable(diceDrawables[iconFace]);
             diceIcon.setRotation(0f);
             diceIcon.setScale(1f);
             diceIcon.clearActions();
@@ -4106,7 +4175,7 @@ public class BoardScreen implements Screen {
                                     if (isSlideInterceptedByReaper) {
                                         isSlideInterceptedByReaper = false;
                                     }
-                                    showPaleShepherdBoardDialogue(player);
+                                    triggerPaleShepherdEncounter(player);
                                     return;
                                 }
 
@@ -4456,7 +4525,7 @@ public class BoardScreen implements Screen {
 
         if (interceptedPlayer != null) {
             recordBoardHappening("PALE SHEPHERD", "Intercepted " + interceptedPlayer.getName() + " on Tile " + game.getPaleShepherdTile() + "!", LedgerTone.HAZARD);
-            showPaleShepherdBoardDialogue(interceptedPlayer);
+            triggerPaleShepherdEncounter(interceptedPlayer);
         } else if (speed > 0) {
             topBannerLabel.setText("THE PALE SHEPHERD ADVANCES TO TILE " + game.getPaleShepherdTile() + " (+" + speed + " TILES)!");
             recordBoardHappening("PALE SHEPHERD", "Advanced to Tile " + game.getPaleShepherdTile() + " (+" + speed + " tiles)", LedgerTone.HAZARD);
@@ -4484,12 +4553,14 @@ public class BoardScreen implements Screen {
         isShepherdAmbushActive = false;
         isShepherdBoardDialogueActive = false;
 
-        // Build Pale Shepherd Enemy with gentle, sorrowful wanderer stats
+        // Build Pale Shepherd Enemy with gentle, sorrowful wanderer stats (scaled by Act)
+        int curPos = (player != null) ? player.getPosition() : 1;
+        int act = (curPos <= 30) ? 1 : ((curPos <= 70) ? 2 : 3);
         Enemy shepherd = new Enemy("The Pale Shepherd");
         shepherd.setBehavior("A Quiet Watcher");
-        shepherd.setHealth(45);
-        shepherd.setAttack(5);
-        shepherd.setDefense(2);
+        shepherd.setHealth(20 + act * 15);
+        shepherd.setAttack(2 + act * 3);
+        shepherd.setDefense(1 + act);
         shepherd.setReward("Shattered Scythe Shard");
 
         topBannerLabel.setText("THE PALE SHEPHERD");
@@ -4501,9 +4572,9 @@ public class BoardScreen implements Screen {
      */
     private void triggerDawnWardenSummitTrial(Player player) {
         Enemy dawnWarden = new Enemy("The Dawn Warden");
-        dawnWarden.setHealth(120);
-        dawnWarden.setAttack(14);
-        dawnWarden.setDefense(7);
+        dawnWarden.setHealth(90);
+        dawnWarden.setAttack(12);
+        dawnWarden.setDefense(5);
         dawnWarden.setBehavior("Celestial Guardian");
         dawnWarden.setReward("Dawn's Blessing (Rebirth)");
 

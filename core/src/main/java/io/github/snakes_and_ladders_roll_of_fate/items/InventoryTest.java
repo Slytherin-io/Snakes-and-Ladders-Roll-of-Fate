@@ -197,11 +197,13 @@ public class InventoryTest {
 
         // 12. Equipment-Assisted Hazard Deflection
         System.out.println("\n[Test 14] Equipment-Assisted Trap Deflection...");
+        Item hazardShield = Item.createEquipment("Iron Shield", EventEffectType.DEFENSE, 3, 1, 1, "+3 DEF Shield");
+        player.addItem(hazardShield);
         EventChoice shieldDeflect = EventChoice.createEquipmentAssistedChoice("Raise shield against darts", ItemType.EQUIPMENT);
         if (!shieldDeflect.isAvailable(player)) {
             throw new AssertionError("Shield deflection should be available when player has equipment!");
         }
-        Item eqItem = player.findItemByType(ItemType.EQUIPMENT);
+        Item eqItem = player.findShieldOrDefensiveRelic();
         int durabilityBefore = eqItem.getDurability();
         shieldDeflect.execute(player);
         if (eqItem.getDurability() != durabilityBefore - 1) {
@@ -582,7 +584,7 @@ public class InventoryTest {
         Event chestEvt = EventRepository.createProceduralTreasureEvent(50);
         Event snakeEvt = EventRepository.createProceduralSnakeEvent(50);
         Event ladderEvt = EventRepository.createProceduralLadderEvent(50);
-        if (shrineEvt.getChoices().size() != 3 || crossEvt.getChoices().size() != 3 || chestEvt.getChoices().size() != 3) {
+        if ((shrineEvt.getChoices().size() != 3 && shrineEvt.getChoices().size() != 4) || crossEvt.getChoices().size() != 3 || chestEvt.getChoices().size() != 3) {
             throw new AssertionError("Procedural dilemma events should offer 3 equal-value dilemma choices");
         }
         if (!snakeEvt.getChoices().get(0).isTriggersCombat()) {

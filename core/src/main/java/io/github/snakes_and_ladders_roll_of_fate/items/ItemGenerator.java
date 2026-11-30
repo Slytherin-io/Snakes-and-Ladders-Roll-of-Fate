@@ -67,10 +67,10 @@ public class ItemGenerator {
                 break;
             case 2:
                 item = Item.createConsumable(
-                    "Heavy Lead Boots",
+                    "Precision Boots",
                     EventEffectType.DICE_CLAMP,
                     2,
-                    "Caps your next dice roll at 2 max"
+                    "Caps your next dice roll at 2 max (Tactical precision)"
                 );
                 break;
             case 3: {
@@ -252,7 +252,7 @@ public class ItemGenerator {
             case RELIC:
             default:
                 if (tier == 1) {
-                    reward = Item.createConsumable("Heavy Lead Boots", EventEffectType.DICE_CLAMP, 2, "Caps next dice roll at 2 max");
+                    reward = Item.createConsumable("Precision Boots", EventEffectType.DICE_CLAMP, 2, "Caps your next dice roll at 2 max (Tactical precision)");
                 } else if (tier == 2) {
                     reward = Item.createConsumable("Snake Charmer's Flute", EventEffectType.SNAKE_WARD, 1, "Pacifies next Snake encounter");
                 } else {

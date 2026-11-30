@@ -375,17 +375,13 @@ public class BoardAdventureBugFixTest {
 
         // Case B: Escape from Death
         p.setHealth(80);
-        p.setHealth(Math.max(1, p.getHealth() - 5));
+        p.setHealth(Math.max(1, p.getHealth() - 15));
         game.setShepherdPauseRounds(1);
-        int scrambleDest = Math.min(99, p.getPosition() + 3);
 
-        if (p.getHealth() != 75) {
-            throw new AssertionError("Escape parting blow should cost 5 HP, was: " + p.getHealth());
+        if (p.getHealth() != 65) {
+            throw new AssertionError("Escape parting blow should cost 15 HP, was: " + p.getHealth());
         }
-        if (scrambleDest != 28) {
-            throw new AssertionError("Escape scramble should propel player to Tile 28, was: " + scrambleDest);
-        }
-        System.out.println("  [PASS] Pale Shepherd victory banishes reaper 15 tiles (+3 pause rounds), and escape incurs -5 HP and +3 scramble.");
+        System.out.println("  [PASS] Pale Shepherd victory banishes reaper 15 tiles (+3 pause rounds), and escape incurs -15 HP parting wound.");
     }
 
     private static void testDawnWardenPhase2Transition() {
@@ -399,9 +395,9 @@ public class BoardAdventureBugFixTest {
         }
 
         io.github.snakes_and_ladders_roll_of_fate.entities.Enemy boss = new io.github.snakes_and_ladders_roll_of_fate.entities.Enemy("The Dawn Warden");
-        boss.setHealth(120);
-        boss.setAttack(14);
-        boss.setDefense(7);
+        boss.setHealth(90);
+        boss.setAttack(12);
+        boss.setDefense(5);
 
         io.github.snakes_and_ladders_roll_of_fate.systems.BattleSystem bs =
             new io.github.snakes_and_ladders_roll_of_fate.systems.BattleSystem();
@@ -424,8 +420,8 @@ public class BoardAdventureBugFixTest {
         if (bs.getBossPhase() != 2 || !bs.consumeJustEnteredPhase2()) {
             throw new AssertionError("Depleting Dawn Warden Phase 1 must trigger Phase 2 Ascension");
         }
-        if (boss.getHealth() != 150 || boss.getAttack() != 17 || boss.getDefense() != 9) {
-            throw new AssertionError("Phase 2 Dawn Warden must refill to 150 HP with +3 ATK (17) and +2 DEF (9), got HP="
+        if (boss.getHealth() != 110 || boss.getAttack() != 14 || boss.getDefense() != 7) {
+            throw new AssertionError("Phase 2 Dawn Warden must refill to 110 HP with 14 ATK and 7 DEF, got HP="
                 + boss.getHealth() + " ATK=" + boss.getAttack() + " DEF=" + boss.getDefense());
         }
         if (bs.getCurrentState() != io.github.snakes_and_ladders_roll_of_fate.systems.BattleSystem.BattleState.PLAYER_TURN) {
@@ -450,7 +446,7 @@ public class BoardAdventureBugFixTest {
         if (bs.getFinalOutcome() != io.github.snakes_and_ladders_roll_of_fate.systems.BattleSystem.BattleOutcome.VICTORY) {
             throw new AssertionError("Depleting Phase 2 Dawn Warden must trigger VICTORY, was: " + bs.getFinalOutcome());
         }
-        System.out.println("  [PASS] Dawn Warden cleanly transitions Phase 1 (120 HP) -> Phase 2 (150 HP, +3 ATK, +2 DEF) -> VICTORY.");
+        System.out.println("  [PASS] Dawn Warden cleanly transitions Phase 1 (90 HP) -> Phase 2 (110 HP, 14 ATK, 7 DEF) -> VICTORY.");
     }
 
     private static void testMultiplayerBossDefeatReturnToBoard() {

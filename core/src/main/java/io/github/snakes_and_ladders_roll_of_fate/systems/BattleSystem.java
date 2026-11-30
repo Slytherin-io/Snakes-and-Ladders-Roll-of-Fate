@@ -40,14 +40,13 @@ public class BattleSystem {
     private final Dice combatDice = new Dice(20);
     private int lastRoll = 0;
 
-    private int playerTempDef = 0;
     private boolean isPlayerGuarding = false;
     private int playerPoisonTurns = 0;
     private int playerPoisonDamage = 0;
     private String playerDotLabel = "Poison";
     private boolean isDawnWarden = false;
     private int bossPhase = 1;
-    private int phase2MaxHp = 150;
+    private int phase2MaxHp = 110;
     private boolean justEnteredPhase2 = false;
     private String battleLog = "";
     private String battleState = "IDLE";
@@ -73,6 +72,9 @@ public class BattleSystem {
     public int getBossPhase()             { return bossPhase; }
     public int getPhase2MaxHp()           { return phase2MaxHp; }
     public int getCombatRound()           { return combatRound; }
+    public int getPlayerPoisonTurns()     { return playerPoisonTurns; }
+    public int getPlayerPoisonDamage()    { return playerPoisonDamage; }
+    public String getPlayerDotLabel()     { return playerDotLabel; }
 
     public boolean consumeJustEnteredPhase2() {
         boolean triggered = justEnteredPhase2;
@@ -88,7 +90,6 @@ public class BattleSystem {
             player.activateBattleBoons();
         }
         this.enemyMaxHp = (enemy != null) ? Math.max(1, enemy.getHealth()) : 100;
-        this.playerTempDef = 0;
         this.isPlayerGuarding = false;
         this.playerPoisonTurns = 0;
         this.playerPoisonDamage = 0;
@@ -96,7 +97,7 @@ public class BattleSystem {
         this.isDawnWarden = (enemy != null && enemy.getEnemyType() != null && enemy.getEnemyType().contains("Dawn Warden"));
         this.bossPhase = 1;
         this.combatRound = 1;
-        this.phase2MaxHp = Math.max(150, this.enemyMaxHp + 30);
+        this.phase2MaxHp = 110;
         this.justEnteredPhase2 = false;
         this.finalOutcome = null;
         this.currentState = BattleState.PLAYER_TURN;
@@ -119,8 +120,8 @@ public class BattleSystem {
         justEnteredPhase2 = true;
         enemyMaxHp = phase2MaxHp;
         enemy.setHealth(phase2MaxHp);
-        enemy.setAttack(enemy.getAttack() + 3);
-        enemy.setDefense(enemy.getDefense() + 2);
+        enemy.setAttack(14);
+        enemy.setDefense(7);
         enemy.setBehavior("Awakened Solar Chimera");
         battleLog = "THE DAWN WARDEN SHEDS HIS RESTRAINT - PHASE II: SOLAR ASCENSION!";
         return true;
@@ -235,7 +236,6 @@ public class BattleSystem {
     public void onPlayerDefend() {
         if (currentState != BattleState.PLAYER_TURN) return;
         isPlayerGuarding = true;
-        playerTempDef += 5;
         battleLog = "You raise your guard! (Damage halved and crits negated!)";
         triggerEnemyTurn();
     }
@@ -322,8 +322,7 @@ public class BattleSystem {
 
         if (enemy.getHealth() <= 0) {
             if (tryTriggerDawnWardenPhase2()) {
-                player.clearTemporaryBuffs();
-                currentState = BattleState.PLAYER_TURN;
+                triggerEnemyTurn(1.50f);
                 return;
             }
             battleLog += " The " + enemy.getEnemyType() + " collapses!";
@@ -431,9 +430,8 @@ public class BattleSystem {
                 log.append("Guard extinguishes Solar Burn! ");
             }
         } else {
-            damage = Math.max(0, raw - playerTempDef);
+            damage = Math.max(0, raw);
         }
-        playerTempDef = 0;
 
         int newHealth = player.getHealth() - damage;
         if (battleListener != null) {

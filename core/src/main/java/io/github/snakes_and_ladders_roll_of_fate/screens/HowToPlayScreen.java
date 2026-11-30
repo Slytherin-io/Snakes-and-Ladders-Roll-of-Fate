@@ -30,6 +30,7 @@ import io.github.snakes_and_ladders_roll_of_fate.ui.UIUtils;
 public class HowToPlayScreen implements Screen {
 
     private final RollOfFateGame game;
+    private final Screen previousScreen;
     private Stage stage;
     private ScrollPane scrollPane;
     private Table contentTable;
@@ -50,7 +51,12 @@ public class HowToPlayScreen implements Screen {
     private final Color warden    = Color.valueOf("#ffb74d"); // amber legend
 
     public HowToPlayScreen(RollOfFateGame game) {
+        this(game, null);
+    }
+
+    public HowToPlayScreen(RollOfFateGame game, Screen previousScreen) {
         this.game = game;
+        this.previousScreen = previousScreen;
     }
 
     @Override
@@ -118,7 +124,8 @@ public class HowToPlayScreen implements Screen {
         root.add(panel).size(1520, 780).padBottom(6).center().row();
 
         // Scroll hint
-        Label hint = new Label("SCROLL: MOUSE WHEEL or UP / DOWN   |   ESC: BACK TO MENU",
+        String escHint = (previousScreen != null) ? "ESC: RESUME" : "ESC: BACK TO MENU";
+        Label hint = new Label("SCROLL: MOUSE WHEEL or UP / DOWN   |   " + escHint,
             new Label.LabelStyle(hintFont, Color.valueOf("#c9a876")));
         hint.setAlignment(Align.center);
         root.add(hint).padBottom(8).center().row();
@@ -129,7 +136,8 @@ public class HowToPlayScreen implements Screen {
         backStyle.over = UIUtils.createRoundedDrawable(280, 56, 16, Color.valueOf("#9c572b"));
         backStyle.font = navFont;
         backStyle.fontColor = Color.WHITE;
-        TextButton backBtn = new TextButton("BACK TO MENU", backStyle);
+        String backText = (previousScreen != null) ? "RESUME" : "BACK TO MENU";
+        TextButton backBtn = new TextButton(backText, backStyle);
         UIUtils.addScaleHoverEffect(backBtn);
         backBtn.addListener(new ChangeListener() {
             @Override public void changed(ChangeEvent e, Actor a) { returnToMenu(); }
@@ -141,7 +149,11 @@ public class HowToPlayScreen implements Screen {
 
     private void returnToMenu() {
         if (game.getAudioManager() != null) game.getAudioManager().playSound(AudioManager.SoundEffect.CLICK);
-        game.setScreen(new MainMenuScreen(game));
+        if (previousScreen != null) {
+            game.setScreen(previousScreen);
+        } else {
+            game.setScreen(new MainMenuScreen(game));
+        }
     }
 
     // =====================================================================
@@ -205,71 +217,76 @@ public class HowToPlayScreen implements Screen {
         // STEP 1
         Table s1 = stepCard(1, "PICK YOUR HERO");
         line(s1, "Four heroes, one per player: Cat, Turtle, Fox, Raccoon.");
-        line(s1, "Each has a unique SKILL on a 4-turn cooldown, plus a starting item.");
-        line(s1, "Cat hits twice. Turtle blocks and ripostes. Fox always crits. Raccoon loots a heal on kill.");
+        line(s1, "Every hero has 2 distinct abilities: an exploration skill on the board (Q or E) and a combat skill in battle (5). Both start READY (0 turn cooldown) on Turn 1!");
+        line(s1, "Cat: Leap 2 tiles ahead on the board; strike twice in combat (Board CD: 5, Combat CD: 4).");
+        line(s1, "Turtle: +3 DEF ward on the board; Iron Fortress blocks all damage and ripostes in combat (Board CD: 5, Combat CD: 4).");
+        line(s1, "Fox: +2 sprint on the board; guaranteed critical Vital Strike in combat (Board CD: 4, Combat CD: 3).");
+        line(s1, "Raccoon: Scavenge free supplies on the board; Scavenge Strike heals +10 HP on hit plus rations on kill in combat (Board CD: 4, Combat CD: 3).");
         line(s1, "Fragile heroes earn bonus EXP faster; tanks simply survive longer.");
         addCard(s1);
 
         // STEP 2
         Table s2 = stepCard(2, "ROLL AND CLIMB");
-        line(s2, "Press SPACE (or ROLL) to throw the D6 and hop tile by tile.");
-        line(s2, "The mountain is 100 tiles: forest, then caverns, then the crimson summit.");
-        line(s2, "Every tile you land on can help you, hurt you, or test you.");
+        line(s2, "Press SPACE or R to roll the D6 and advance tile by tile. The climb is 100 tiles.");
+        line(s2, "Act 1: Emerald Forest (Tiles 1-30) | Act 2: Deep Caverns (Tiles 31-70) | Act 3: Crimson Summit (Tiles 71-100).");
+        line(s2, "Tile landmarks reveal shrines, crossroads, and hidden caches along the trail.");
         whisper(s2, "Legend: the summit is not an empty throne. Something old waits at the top of the last tile.", warden);
         addCard(s2);
 
         // STEP 3
         Table s3 = stepCard(3, "READ THE TILES");
-        line(s3, "Plain stone: safe ground. Grants EXP, sometimes a trail event.");
-        line(s3, "LADDER: climb higher. Occasionally a D20 check decides your grip.");
-        line(s3, "SNAKE: a serpent ambush. Win to hold your ground and earn loot.");
-        line(s3, "Lose or flee, and you slide back down the coils.");
+        line(s3, "Plain stone: safe ground. Grants EXP and reveals trail narratives.");
+        line(s3, "LADDER: climb higher. Apex rungs may tempt you with risky shortcuts!");
+        line(s3, "SNAKE: a serpent ambush. Win to hold your ground, gain permanent stats, and claim Act-exclusive spoils.");
+        line(s3, "Lose or flee, and you slide down the coils unless warded by a shield or cunning lore.");
         addCard(s3);
 
         // STEP 4
         Table s4 = stepCard(4, "FIGHT SMART");
-        line(s4, "ATTACK: roll the D20. 20 is a crit, 1 is a miss, in between adds a small bonus.");
-        line(s4, "DEFEND: +5 DEF against the next hit. SKILL: your class power.");
-        line(s4, "ITEM: use one satchel item, ending your turn. ESCAPE: a D20 of 10+ slips away.");
-        whisper(s4, "Whisper: not every foe lets you run. Some doors only open after you have stood your ground a while.", shepherd);
+        line(s4, "ATTACK (1): roll the D20. 20 is a crit, 1 is a miss, in between adds a small bonus.");
+        line(s4, "DEFEND (2): halves incoming damage and extinguishes burning status effects!");
+        line(s4, "ITEM (3): use a combat consumable or relic. ESCAPE (4): a D20 of 10+ slips away.");
+        line(s4, "SKILL (5): unleash your class combat power.");
+        whisper(s4, "Whisper: not every foe lets you run immediately. Stand your ground through the opening turns before a path opens.", shepherd);
         addCard(s4);
 
         // STEP 5
         Table s5 = stepCard(5, "KNOW YOUR SERPENTS");
         line(s5, "Venomous Viper: high attack, low health. Its bite poisons you for 3 turns.");
-        line(s5, "Armored Python: tough and slow, regenerating 5 HP every turn.");
+        line(s5, "Armored Python: tough and slow, regenerating health every turn.");
         line(s5, "Shadow Asp: dodges 1 in 5 attacks and crits on rolls of 18+.");
-        line(s5, "Deeper tiles breed stronger serpents. Bring potions.");
+        line(s5, "Deeper tiles breed stronger serpents. Bring potions and relics.");
         addCard(s5);
 
         // STEP 6
         Table s6 = stepCard(6, "MIND YOUR SATCHEL");
-        line(s6, "Four slots. On the board, use one item per turn before rolling (TAB).");
-        line(s6, "Potions are consumed; gear wears down and breaks at zero durability.");
-        line(s6, "Cursed items are dead weight. Travel items do not work mid-battle.");
-        line(s6, "Loot scales with your level. Full bag? Swap an item or leave the drop.");
+        line(s6, "Four slots. On the board, use one item per turn before rolling (I or TAB) or drop unneeded gear.");
+        line(s6, "All relics and equipment are powerful single-use items (durability 1) providing tactical buffs and hazard shields.");
+        line(s6, "Cursed burdens cannot be dropped manually; cleanse them at Ancient Shrines.");
+        line(s6, "Full satchel on victory? Swap an existing item or decline the drop without penalty.");
         addCard(s6);
 
         // STEP 7
         Table s7 = stepCard(7, "WALK THE TRAIL'S CHOICES");
         line(s7, "Events offer choices; many roll a D20 against a hidden difficulty.");
-        line(s7, "Some options need HP, EXP, a shield, or an item to barter.");
+        line(s7, "Some options need HP, EXP, a shield (DEFENSE/WARD item), or an item to barter.");
+        line(s7, "Shrines offer healing, power rites, and sacred font purification for cursed wanderers.");
         line(s7, "Consequences are revealed only after you choose. Choose boldly.");
         whisper(s7, "Whisper: travelers speak of a quiet watcher on the middle trail. He does not hunt - he waits for the weary. Keep your strength up.", shepherd);
         addCard(s7);
 
         // STEP 8
         Table s8 = stepCard(8, "CLAIM THE SUMMIT");
-        line(s8, "Tile 100 ends the board - and begins the final trial.");
-        line(s8, "Your whole expedition is recorded for the summary that follows.");
-        whisper(s8, "Legend: the gate's keeper must be beaten twice - once in body, once in flame.", warden);
-        whisper(s8, "Legend: win, and climbers wake in warm sunlight, alive again. Lose, and they sleep peacefully above the clouds.", warden);
+        line(s8, "Tile 100 ends the board - and begins the final trial against the eternal guardian.");
+        line(s8, "The guardian fights in two phases: celestial judgment followed by solar fury.");
+        whisper(s8, "Legend: defend against the blinding solar burn to outlast the storm and earn glorious rebirth into the living world.", warden);
         addCard(s8);
 
         // QUICK KEYS
         Table keys = keyCard("QUICK KEYS");
-        line(keys, "SPACE roll   |   TAB satchel   |   1-5 battle actions   |   ENTER continue");
-        line(keys, "Arrows + ENTER menus   |   ESC pause / back   |   Mouse wheel scroll this guide");
+        line(keys, "SPACE / R: Roll dice   |   Q / E: Board Skill   |   I / TAB: Satchel   |   P / ESC: Pause");
+        line(keys, "1-5: Battle actions (Attack, Defend, Item, Escape, Skill)   |   ENTER / SPACE: Continue");
+        line(keys, "Arrow keys / WASD: Menu navigation   |   Mouse wheel: Scroll this guide");
         addCard(keys);
 
         contentTable.invalidateHierarchy();
