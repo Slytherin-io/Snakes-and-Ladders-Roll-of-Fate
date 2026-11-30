@@ -151,7 +151,7 @@ public class GameSummaryScreen implements Screen {
     private String getOutcomeMainTitle() {
         switch (endingType) {
             case REBIRTH_TRIUMPH:      return "GLORIOUS REBIRTH! - THE GOLDEN GATE OPENS ANEW";
-            case PEACEFUL_REST:        return "PEACEFUL SLUMBER - REST BEYOND THE DAWN";
+            case PEACEFUL_REST:        return "DEFEAT — FALLEN AT THE SUMMIT";
             case HARVESTED_BY_SHEPHERD: return "THE LANTERN DIMS - CLAIMED BY THE PALE SHEPHERD";
             case FALLEN_ON_TRAIL:
             default:                   return "DEFEAT - FALLEN UPON THE MOUNTAIN TRAIL";
@@ -163,7 +163,7 @@ public class GameSummaryScreen implements Screen {
             case REBIRTH_TRIUMPH:
                 return "You answered The Dawn Warden atop the Spire and awakened to sunlit morning once more!";
             case PEACEFUL_REST:
-                return "You ceased outrunning a life already ended, finding warm stillness beneath twilight skies.";
+                return "You reached Tile 100, but fell before The Dawn Warden. (Tip: Defend to halve damage and douse Solar Burn!)";
             case HARVESTED_BY_SHEPHERD:
                 return "You defied Death's golden scythe across the stones until the final ember gently faded.";
             case FALLEN_ON_TRAIL:

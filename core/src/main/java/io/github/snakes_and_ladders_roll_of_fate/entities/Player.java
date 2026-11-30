@@ -25,9 +25,10 @@ public class Player extends Entity {
     private CharacterClass characterClass;
     private int maxHealthBonus = 0;
 
-    // Polymorphic Class Skill (Starts inactive on full cooldown)
+    // Polymorphic Class Skill (Starts ready with 0 cooldown on Turn 1 / Battle Start)
     private ClassSkill classSkill;
-    private int skillCooldown = 4;
+    private int skillCooldown = 0;
+    private int combatSkillCooldown = 0;
     private boolean luckyPawActive = false;
     private boolean hazardImmune = false;
     private boolean serpentWhispererActive = false;
@@ -60,8 +61,9 @@ public class Player extends Entity {
             setAttack(characterClass.getBaseAttack());
             setDefense(characterClass.getBaseDefense());
             this.classSkill = characterClass.createSkill();
-            // All players start with their skill inactive on full 4-turn cooldown
-            this.skillCooldown = (this.classSkill != null) ? this.classSkill.getMaxCooldown() : 4;
+            // Skills start ready (0 cooldown) on Turn 1 and at battle start
+            this.skillCooldown = 0;
+            this.combatSkillCooldown = 0;
         }
     }
 
@@ -128,6 +130,30 @@ public class Player extends Entity {
         return null;
     }
 
+    public boolean hasShieldOrDefensiveRelic() {
+        if (inventory == null) return false;
+        for (Item item : inventory.getItems()) {
+            if (item.getItemType() == ItemType.EQUIPMENT &&
+                (item.getEffectType() == io.github.snakes_and_ladders_roll_of_fate.systems.EventEffectType.DEFENSE
+                 || item.getEffectType() == io.github.snakes_and_ladders_roll_of_fate.systems.EventEffectType.SNAKE_WARD)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Item findShieldOrDefensiveRelic() {
+        if (inventory == null) return null;
+        for (Item item : inventory.getItems()) {
+            if (item.getItemType() == ItemType.EQUIPMENT &&
+                (item.getEffectType() == io.github.snakes_and_ladders_roll_of_fate.systems.EventEffectType.DEFENSE
+                 || item.getEffectType() == io.github.snakes_and_ladders_roll_of_fate.systems.EventEffectType.SNAKE_WARD)) {
+                return item;
+            }
+        }
+        return null;
+    }
+
     public boolean hasItemNamed(String name) {
         if (inventory == null || name == null) return false;
         for (Item item : inventory.getItems()) {
@@ -183,11 +209,13 @@ public class Player extends Entity {
         this.battleDefenseBonus += this.primedBattleDefense;
         this.primedBattleAttack = 0;
         this.primedBattleDefense = 0;
+        this.combatSkillCooldown = 0; // Combat skill starts ready at the beginning of each battle
     }
 
     public void clearBattleBonuses() {
         this.battleAttackBonus = 0;
         this.battleDefenseBonus = 0;
+        this.combatSkillCooldown = 0;
     }
 
     public void clearAllBuffs() {
@@ -340,9 +368,23 @@ public class Player extends Entity {
     }
     public int getExpThresh() { return expThresh; }
     public void setExpThresh(int expThresh) { this.expThresh = expThresh; }
-    public boolean canUseSkill() { return skillCooldown <= 0; }
-    public void useSkill() { this.skillCooldown = (classSkill != null) ? classSkill.getMaxCooldown() : 4; }
-    public void tickSkillCooldown() { decrementSkillCooldown(); }
+    public boolean canUseSkill() {
+        return isInBattle() ? canUseCombatSkill() : isSkillReady();
+    }
+    public void useSkill() {
+        if (isInBattle()) {
+            useCombatSkill();
+        } else {
+            this.skillCooldown = (classSkill != null) ? classSkill.getMaxCooldown() : 4;
+        }
+    }
+    public void tickSkillCooldown() {
+        if (isInBattle()) {
+            decrementCombatSkillCooldown();
+        } else {
+            decrementSkillCooldown();
+        }
+    }
     public Inventory getInventory() { return inventory; }
     public void setInventory(Inventory inventory) { this.inventory = inventory; }
 
@@ -363,8 +405,30 @@ public class Player extends Entity {
     public ClassSkill getClassSkill() { return classSkill; }
     public void setClassSkill(ClassSkill classSkill) { this.classSkill = classSkill; }
 
-    public int getSkillCooldown() { return skillCooldown; }
-    public void setSkillCooldown(int skillCooldown) { this.skillCooldown = Math.max(0, skillCooldown); }
+    public int getSkillCooldown() {
+        return isInBattle() ? combatSkillCooldown : skillCooldown;
+    }
+    public void setSkillCooldown(int cd) {
+        if (isInBattle()) {
+            this.combatSkillCooldown = Math.max(0, cd);
+        } else {
+            this.skillCooldown = Math.max(0, cd);
+        }
+    }
+
+    public int getBoardSkillCooldown() { return skillCooldown; }
+    public void setBoardSkillCooldown(int cd) { this.skillCooldown = Math.max(0, cd); }
+
+    public int getCombatSkillCooldown() { return combatSkillCooldown; }
+    public void setCombatSkillCooldown(int cd) { this.combatSkillCooldown = Math.max(0, cd); }
+    public boolean canUseCombatSkill() { return classSkill != null && combatSkillCooldown <= 0; }
+    public void useCombatSkill() { this.combatSkillCooldown = (classSkill != null) ? classSkill.getCombatMaxCooldown() : 3; }
+    public void resetCombatSkillCooldown() { this.combatSkillCooldown = 0; }
+    public void decrementCombatSkillCooldown() {
+        if (combatSkillCooldown > 0) {
+            combatSkillCooldown--;
+        }
+    }
 
     public boolean isSkillReady() {
         return classSkill != null && skillCooldown <= 0;

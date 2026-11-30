@@ -42,6 +42,11 @@ public class CatAgilitySkill implements ClassSkill {
 
     @Override
     public int getMaxCooldown() {
+        return 5;
+    }
+
+    @Override
+    public int getCombatMaxCooldown() {
         return 4;
     }
 
@@ -75,13 +80,17 @@ public class CatAgilitySkill implements ClassSkill {
             return new SkillResult(false, "No valid target.");
         }
         int dmg1 = battleSystem.calculateDamage(player, enemy);
+        boolean crit1 = battleSystem.isLastRollCritical();
+        boolean miss1 = battleSystem.isLastRollMiss();
         enemy.setHealth(Math.max(0, enemy.getHealth() - dmg1));
-        battleSystem.notifyDamageDealt(player, enemy, dmg1, false, false);
+        battleSystem.notifyDamageDealt(player, enemy, dmg1, crit1, miss1);
         int dmg2 = 0;
         if (enemy.getHealth() > 0) {
             dmg2 = battleSystem.calculateDamage(player, enemy);
+            boolean crit2 = battleSystem.isLastRollCritical();
+            boolean miss2 = battleSystem.isLastRollMiss();
             enemy.setHealth(Math.max(0, enemy.getHealth() - dmg2));
-            battleSystem.notifyDamageDealt(player, enemy, dmg2, false, false);
+            battleSystem.notifyDamageDealt(player, enemy, dmg2, crit2, miss2);
         }
         return new SkillResult(true, "DOUBLE STRIKE! You hit for " + dmg1 + " and " + dmg2 + " damage!");
     }

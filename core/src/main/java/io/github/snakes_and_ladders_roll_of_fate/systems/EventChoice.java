@@ -223,6 +223,9 @@ public class EventChoice {
             case CONSUME_ANY_ITEM:
                 return player.getInventory() != null && !player.getInventory().isEmpty();
             case EQUIPMENT_DURABILITY:
+                if (text != null && text.toLowerCase().contains("shield")) {
+                    return player.hasShieldOrDefensiveRelic();
+                }
                 return player.hasItemType(requiredItemType != null ? requiredItemType : ItemType.EQUIPMENT);
             case HAS_CURSE:
                 return player.hasCurse();
@@ -320,7 +323,9 @@ public class EventChoice {
                 }
                 break;
             case EQUIPMENT_DURABILITY:
-                Item eq = player.findItemByType(requiredItemType != null ? requiredItemType : ItemType.EQUIPMENT);
+                Item eq = (text != null && text.toLowerCase().contains("shield"))
+                    ? player.findShieldOrDefensiveRelic()
+                    : player.findItemByType(requiredItemType != null ? requiredItemType : ItemType.EQUIPMENT);
                 if (eq != null) {
                     eq.reduceDurability();
                     result.shieldDeflected = true;

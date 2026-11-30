@@ -14,7 +14,7 @@ public class ClassSkillVerificationTest {
         System.out.println("=== RUNNING POLYMORPHIC CLASS SKILL VERIFICATION SUITE ===");
 
         testAllClassesImplementPolymorphicSkills();
-        testSkillsStartInactiveOnCooldown();
+        testSkillsStartReadyOnZeroCooldown();
         testCooldownDecrementAndReadyState();
         testSkillUIMetadata();
         testCatLuckyPaw();
@@ -34,48 +34,45 @@ public class ClassSkillVerificationTest {
             if (skill == null) {
                 throw new AssertionError("Player with class " + cc + " should have a non-null ClassSkill!");
             }
-            if (skill.getMaxCooldown() != 4) {
-                throw new AssertionError("Skill " + skill.getSkillName() + " must have 4-turn cooldown!");
+            if (skill.getMaxCooldown() < 4 || skill.getMaxCooldown() > 5) {
+                throw new AssertionError("Skill " + skill.getSkillName() + " must have balanced 4-5 turn cooldown!");
             }
             System.out.println("  Class: " + cc.getName() + " -> Skill: " + skill.getSkillName() + " (" + skill.getClass().getSimpleName() + ")");
         }
     }
 
-    private static void testSkillsStartInactiveOnCooldown() {
-        System.out.println("\n[Test 2] Verifying that skills start INACTIVE on full 4-turn cooldown...");
+    private static void testSkillsStartReadyOnZeroCooldown() {
+        System.out.println("\n[Test 2] Verifying that skills start READY on 0 cooldown on Turn 1...");
         for (CharacterClass cc : CharacterClass.values()) {
             Player p = new Player("Hero", cc);
-            if (p.isSkillReady()) {
-                throw new AssertionError("Player should NOT start with skill ready! Must start inactive.");
+            if (!p.isSkillReady()) {
+                throw new AssertionError("Player should start with skill ready (cooldown 0) on Turn 1!");
             }
-            if (p.getSkillCooldown() != 4) {
-                throw new AssertionError("Initial cooldown should be 4, got: " + p.getSkillCooldown());
+            if (p.getSkillCooldown() != 0) {
+                throw new AssertionError("Initial cooldown should be 0, got: " + p.getSkillCooldown());
             }
         }
-        System.out.println("  All character skills correctly initialize as inactive with 4-turn cooldown.");
+        System.out.println("  All character skills correctly initialize as ready with 0 cooldown on Turn 1.");
     }
 
     private static void testCooldownDecrementAndReadyState() {
         System.out.println("\n[Test 3] Verifying turn cooldown decrement and ready transition...");
-        Player p = new Player("Hero", CharacterClass.CAT);
+        Player p = new Player("Hero", CharacterClass.FOX);
+        p.setSkillCooldown(3);
 
-        // Turn 1 complete -> cooldown 3
-        p.decrementSkillCooldown();
-        if (p.getSkillCooldown() != 3 || p.isSkillReady()) throw new AssertionError("Expected CD 3, not ready");
-
-        // Turn 2 complete -> cooldown 2
+        // Turn 1 complete -> cooldown 2
         p.decrementSkillCooldown();
         if (p.getSkillCooldown() != 2 || p.isSkillReady()) throw new AssertionError("Expected CD 2, not ready");
 
-        // Turn 3 complete -> cooldown 1
+        // Turn 2 complete -> cooldown 1
         p.decrementSkillCooldown();
         if (p.getSkillCooldown() != 1 || p.isSkillReady()) throw new AssertionError("Expected CD 1, not ready");
 
-        // Turn 4 complete -> cooldown 0 (READY!)
+        // Turn 3 complete -> cooldown 0 (READY!)
         p.decrementSkillCooldown();
         if (p.getSkillCooldown() != 0 || !p.isSkillReady()) throw new AssertionError("Expected CD 0, ready for use!");
 
-        System.out.println("  Cooldown decrements properly across 4 turns and transitions to READY.");
+        System.out.println("  Cooldown decrements properly across turns and transitions to READY.");
     }
 
     private static void testSkillUIMetadata() {
@@ -106,10 +103,10 @@ public class ClassSkillVerificationTest {
         if (!res.isSuccess() || !p.isLuckyPawActive()) {
             throw new AssertionError("Cat skill should succeed and prime Lucky Paw!");
         }
-        if (p.getSkillCooldown() != 4) {
-            throw new AssertionError("Skill cooldown must reset to 4 after use!");
+        if (p.getSkillCooldown() != 5) {
+            throw new AssertionError("Skill cooldown must reset to 5 after use! Got: " + p.getSkillCooldown());
         }
-        System.out.println("  Cat primed Lucky Paw (guaranteed 6), cooldown reset to 4.");
+        System.out.println("  Cat primed Lucky Paw (guaranteed 6), cooldown reset to 5.");
     }
 
     private static void testTurtleSlowAndSteady() {
@@ -131,8 +128,8 @@ public class ClassSkillVerificationTest {
         if (!p.isHazardImmune()) {
             throw new AssertionError("Turtle must be granted hazard immunity for the march!");
         }
-        if (p.getSkillCooldown() != 4) {
-            throw new AssertionError("Skill cooldown must reset to 4 after use!");
+        if (p.getSkillCooldown() != 5) {
+            throw new AssertionError("Skill cooldown must reset to 5 after use! Got: " + p.getSkillCooldown());
         }
         System.out.println("  Turtle cleansed curses, gained hazard immunity, and prepared 4-tile direct march.");
     }

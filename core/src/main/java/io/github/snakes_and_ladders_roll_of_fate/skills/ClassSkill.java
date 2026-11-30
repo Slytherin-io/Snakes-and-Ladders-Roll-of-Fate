@@ -41,6 +41,13 @@ public interface ClassSkill {
     int getMaxCooldown();
 
     /**
+     * @return Required turns between combat activations (default: 3 turns).
+     */
+    default int getCombatMaxCooldown() {
+        return 3;
+    }
+
+    /**
      * Checks whether the skill can be activated in the current state.
      */
     boolean canUse(Player player);

@@ -50,6 +50,11 @@ public class RaccoonScavengeSkill implements ClassSkill {
     }
 
     @Override
+    public int getCombatMaxCooldown() {
+        return 3;
+    }
+
+    @Override
     public boolean canUse(Player player) {
         return player != null && player.getHealth() > 0;
     }
@@ -95,7 +100,7 @@ public class RaccoonScavengeSkill implements ClassSkill {
 
     @Override
     public String getCombatDescription() {
-        return "Strike the enemy and scavenge healing supplies on kill!";
+        return "Strike the enemy, scavenge +10 HP field medicine on hit, and loot rations on kill!";
     }
 
     @Override
@@ -104,14 +109,23 @@ public class RaccoonScavengeSkill implements ClassSkill {
             return new SkillResult(false, "No valid target.");
         }
         int scavDmg = battleSystem.calculateDamage(player, enemy);
+        boolean isCrit = battleSystem.isLastRollCritical();
+        boolean isMiss = battleSystem.isLastRollMiss();
         enemy.setHealth(Math.max(0, enemy.getHealth() - scavDmg));
-        battleSystem.notifyDamageDealt(player, enemy, scavDmg, false, false);
+        battleSystem.notifyDamageDealt(player, enemy, scavDmg, isCrit, isMiss);
+
+        // Scavenge field triage on hit (+10 HP)
+        int oldHp = player.getHealth();
+        player.setHealth(oldHp + 10);
+        int healed = player.getHealth() - oldHp;
+        String healMsg = healed > 0 ? " (+" + healed + " HP scavenged)" : "";
+
         if (enemy.getHealth() <= 0) {
             Item loot = Item.createConsumable("Scavenged Rations", EventEffectType.HEALTH, 25, "Restores 25 HP");
             player.addItem(loot);
-            return new SkillResult(true, "SCAVENGE STRIKE! Deals " + scavDmg + " damage! You loot " + loot.getName() + "!");
+            return new SkillResult(true, "SCAVENGE STRIKE! Deals " + scavDmg + " damage" + healMsg + "! You loot " + loot.getName() + "!");
         } else {
-            return new SkillResult(true, "Scavenge Strike deals " + scavDmg + " damage! (Loot on kill)");
+            return new SkillResult(true, "Scavenge Strike deals " + scavDmg + " damage!" + healMsg);
         }
     }
 }
