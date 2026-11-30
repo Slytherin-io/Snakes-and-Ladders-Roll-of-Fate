@@ -1551,23 +1551,23 @@ public class BattleScreen implements Screen {
         victoryCard.setBackground(UIUtils.createRoundedDrawable(800, 540, 22, bgMahogany, borderGold, 4));
         victoryCard.pad(24, 34, 24, 34);
 
-        // 1. Header Title
+        // Victory modal title
         modalTitleLabel = new Label("VICTORY!", new Label.LabelStyle(modalTitleFont, Color.valueOf("#ffd54f")));
         modalTitleLabel.setAlignment(Align.center);
         victoryCard.add(modalTitleLabel).center().padBottom(4).row();
 
-        // 2. Subtitle
+        // Narrative subtitle
         modalSubtitleLabel = new Label("THE ENEMY HAS BEEN DEFEATED", new Label.LabelStyle(modalSubFont, Color.valueOf("#fbf2dc")));
         modalSubtitleLabel.setAlignment(Align.center);
         modalSubtitleLabel.setWrap(true);
         victoryCard.add(modalSubtitleLabel).width(720).center().padBottom(14).row();
 
-        // 3. Gold Accent Divider
+        // Accent divider
         Table divider = new Table();
         divider.setBackground(UIUtils.createRoundedDrawable(720, 2, 1, Color.valueOf("#c89259b0")));
         victoryCard.add(divider).size(720, 2).padBottom(16).center().row();
 
-        // 4. Reward Inset Box
+        // Reward and spoils display container
         Table rewardBox = new Table();
         rewardBox.setBackground(UIUtils.createRoundedDrawable(720, 230, 14, Color.valueOf("#150802f0"), Color.valueOf("#854b25"), 2));
         rewardBox.pad(16, 24, 16, 24);
@@ -1591,7 +1591,7 @@ public class BattleScreen implements Screen {
 
         victoryCard.add(rewardBox).size(720, 230).padBottom(20).center().row();
 
-        // 5. Action Button
+        // Modal dismissal action button
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.up = UIUtils.createRoundedDrawable(280, 62, 14, Color.valueOf("#2e7d32"), Color.valueOf("#1b5e20"), 2);
         btnStyle.over = UIUtils.createRoundedDrawable(280, 62, 14, Color.valueOf("#388e3c"), Color.valueOf("#2e7d32"), 2);
@@ -1702,9 +1702,7 @@ public class BattleScreen implements Screen {
         dangerBtnStyle.font = pauseBtnFont;
         dangerBtnStyle.fontColor = Color.WHITE;
 
-        // =====================================================================
-        // 1. PAUSE MODAL
-        // =====================================================================
+        // Battle pause dialog overlay
         Label pauseBadge = new Label("BATTLE PAUSED", new Label.LabelStyle(pauseBadgeFont, Color.WHITE));
         pauseBadge.setAlignment(Align.center);
         Table pauseBadgeTable = new Table();
@@ -1786,9 +1784,7 @@ public class BattleScreen implements Screen {
 
         hudStage.addActor(pauseModalTable);
 
-        // =====================================================================
-        // 2. SETTINGS MODAL
-        // =====================================================================
+        // Volume and audio settings dialog
         Label settingsBadge = new Label("SETTINGS", new Label.LabelStyle(pauseBadgeFont, Color.WHITE));
         settingsBadge.setAlignment(Align.center);
         Table settingsBadgeTable = new Table();
@@ -1878,9 +1874,7 @@ public class BattleScreen implements Screen {
 
         hudStage.addActor(settingsModalTable);
 
-        // =====================================================================
-        // 3. LEAVE GAME CONFIRMATION MODAL
-        // =====================================================================
+        // Leave battle confirmation prompt
         Label leaveBadge = new Label("LEAVE BATTLE?", new Label.LabelStyle(pauseBadgeFont, Color.WHITE));
         leaveBadge.setAlignment(Align.center);
         Table leaveBadgeTable = new Table();
@@ -3241,7 +3235,7 @@ public class BattleScreen implements Screen {
     }
 
     private void renderEffects(float delta) {
-        // 1. Shield Pulses & Radial Shockwaves
+        // Shield pulses and radial shockwave rings
         for (int i = shieldPulses.size - 1; i >= 0; i--) {
             ShieldPulse pulse = shieldPulses.get(i);
             pulse.timer -= delta;
@@ -3273,7 +3267,7 @@ public class BattleScreen implements Screen {
             }
         }
 
-        // 2. Slashes (Player Sword, Snake Fangs, Dawn Warden Solar Claws, Pale Shepherd Scythe)
+        // Directional slash trails and impact arcs
         for (int i = slashEffects.size - 1; i >= 0; i--) {
             SlashEffect slash = slashEffects.get(i);
             slash.timer -= delta;
@@ -3417,7 +3411,7 @@ public class BattleScreen implements Screen {
             }
         }
 
-        // 3. Hit Sparks & Particles
+        // Ballistic hit sparks and directional dust
         for (int i = hitSparks.size - 1; i >= 0; i--) {
             HitSpark s = hitSparks.get(i);
             s.timer -= delta;
@@ -3441,7 +3435,7 @@ public class BattleScreen implements Screen {
         }
         batch.setColor(Color.WHITE);
 
-        // 4. Floating Combat Numbers & Text
+        // Rising damage numbers and floating combat text
         for (int i = damageNumbers.size - 1; i >= 0; i--) {
             DamageNumber num = damageNumbers.get(i);
             num.timer -= delta;

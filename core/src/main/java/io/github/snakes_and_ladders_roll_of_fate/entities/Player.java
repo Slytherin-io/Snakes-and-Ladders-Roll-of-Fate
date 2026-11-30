@@ -314,10 +314,8 @@ public class Player extends Entity {
     public void gainExperience(int exp) {
         if (exp <= 0) return;
 
-        // 1. Get the percentage (defaults to 0 if no class is selected)
+        // Apply class archetype EXP bonus (defaults to 0 if unassigned)
         int bonusPercent = (characterClass != null) ? characterClass.getExpBonus() : 0;
-
-        // 2. Calculate the bonus EXP using integer math (e.g., 50 * 20 / 100 = 10)
         int bonusExp = (exp * bonusPercent) / 100;
         int totalExpGained = exp + bonusExp;
 
@@ -348,7 +346,6 @@ public class Player extends Entity {
 
     public void makeChoice(int choiceIndex) {}
 
-    // Getters and Setters
     public String getName() { return name; }
     public void setName(String name) { this.name = name; }
 

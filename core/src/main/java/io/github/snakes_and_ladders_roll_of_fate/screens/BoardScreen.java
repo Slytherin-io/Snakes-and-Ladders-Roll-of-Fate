@@ -214,7 +214,7 @@ public class BoardScreen implements Screen {
     private Image diceIcon;
     private final TextureRegionDrawable[] diceDrawables = new TextureRegionDrawable[7];
 
-    // Step-by-Step Walking State
+    // Incremental walking locomotion state
     private int hopCurrentTile = 1;
     private int hopTargetTile = 1;
     private float stepTimer = 0f;
@@ -1933,9 +1933,7 @@ public class BoardScreen implements Screen {
         dangerBtnStyle.font = pauseBtnFont;
         dangerBtnStyle.fontColor = Color.WHITE;
 
-        // =====================================================================
-        // 1. PAUSE MODAL
-        // =====================================================================
+        // In-game pause dialog overlay
         Label pauseBadge = new Label("GAME PAUSED", new Label.LabelStyle(pauseBadgeFont, Color.WHITE));
         pauseBadge.setAlignment(Align.center);
         Table pauseBadgeTable = new Table();
@@ -2017,9 +2015,7 @@ public class BoardScreen implements Screen {
 
         hudStage.addActor(pauseModalTable);
 
-        // =====================================================================
-        // 2. SETTINGS MODAL
-        // =====================================================================
+        // Audio and volume settings dialog
         Label settingsBadge = new Label("SETTINGS", new Label.LabelStyle(pauseBadgeFont, Color.WHITE));
         settingsBadge.setAlignment(Align.center);
         Table settingsBadgeTable = new Table();
@@ -2109,9 +2105,7 @@ public class BoardScreen implements Screen {
 
         hudStage.addActor(settingsModalTable);
 
-        // =====================================================================
-        // 3. LEAVE GAME CONFIRMATION MODAL
-        // =====================================================================
+        // Leave game confirmation prompt
         Label leaveBadge = new Label("LEAVE GAME?", new Label.LabelStyle(pauseBadgeFont, Color.WHITE));
         leaveBadge.setAlignment(Align.center);
         Table leaveBadgeTable = new Table();
@@ -2492,7 +2486,7 @@ public class BoardScreen implements Screen {
         eventContentTable.clear();
         clearEventModalButtonRefs();
 
-        // 1. Color-coded category badge
+        // Color-coded category classification badge
         Color badgeBgColor;
         String badgePrefix;
         switch (event.getCategory()) {
@@ -2529,7 +2523,7 @@ public class BoardScreen implements Screen {
         }
         setEventBadge(badgePrefix + "  -  TILE " + tile.getPosition(), badgeBgColor);
 
-        // 2. Event Title & Atmospheric Narrative Lore
+        // Event title and narrative lore
         Label titleLbl = new Label(event.getTitle(), new Label.LabelStyle(eventTitleFont, Color.valueOf("#361704")));
         titleLbl.setAlignment(Align.center);
         titleLbl.setWrap(true);
@@ -2540,7 +2534,7 @@ public class BoardScreen implements Screen {
         descLbl.setWrap(true);
         eventContentTable.add(descLbl).width(610).padBottom(12).center().row();
 
-        // 3. Dynamic Choices (Hybrid Model: Structured 2-row cards with scannable risk/type tags)
+        // Dynamic narrative choices: structured cards with scannable risk and action tags
         List<EventChoice> choices = event.getChoices();
         int visibleChoices = 0;
         for (int i = 0; i < choices.size(); i++) {
@@ -2562,9 +2556,7 @@ public class BoardScreen implements Screen {
             final EventChoice choice = choices.get(i);
             boolean available = choice.isAvailable(player);
 
-            // In the Hybrid model:
-            // 1. Hide Barter / Cleanse choice if condition isn't met
-            // 2. Hide unaffordable optional merchant purchases
+            // Filter conditional choices based on satchel inventory and resource requirements
             if (!available) {
                 if (choice.getRequirementType() == EventChoice.ChoiceRequirementType.CONSUME_ANY_ITEM
                         || choice.getRequirementType() == EventChoice.ChoiceRequirementType.HAS_CURSE) {
@@ -3036,7 +3028,7 @@ public class BoardScreen implements Screen {
                     return;
                 }
 
-                // 1. Player Attack Round
+                // Player attack resolution round
                 int pDamage = combatBattle.calculateDamage(player, snake);
                 int pRoll = combatBattle.getLastRoll();
                 boolean pCrit = combatBattle.isLastRollCritical();
@@ -3070,7 +3062,7 @@ public class BoardScreen implements Screen {
                     return;
                 }
 
-                // 2. Serpent Retaliation Round
+                // Serpent retaliation resolution round
                 int sDamage = combatBattle.calculateDamage(snake, player);
                 int sRoll = combatBattle.getLastRoll();
                 boolean sCrit = combatBattle.isLastRollCritical();
@@ -3830,7 +3822,7 @@ public class BoardScreen implements Screen {
         handleKeyboardInput();
 
 
-        // 1. Update Game Physics & Camera only when NOT paused
+        // Update game physics and camera tracking when unpaused
         if (!isPaused) {
             stateTime += delta;
             if (turnState == TurnState.STEPPING_TILES || (isSpecialMoving && specialMovePhase == SpecialMovePhase.IN_FLIGHT)) {
@@ -3846,7 +3838,7 @@ public class BoardScreen implements Screen {
             updateCameraTracking(delta);
         }
 
-        // 2. Clear Screen with smoothly interpolated Act Atmospheric Sky Color
+        // Clear screen with smoothly interpolated Act atmospheric sky color
         float camTilePos = 1f + (worldCamera.position.x - FIRST_TILE_X) / TILE_SPACING;
         Color act1Sky = Color.valueOf("#2d5b61"); // Act 1 Misty forest teal sky matching canopy haze
         Color act2Sky = Color.valueOf("#1a4074"); // Act 2 Deep sapphire cavern sky
@@ -3869,7 +3861,7 @@ public class BoardScreen implements Screen {
         Gdx.gl.glClearColor(skyColor.r, skyColor.g, skyColor.b, 1f);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-        // 3. Render World (Parallax + Ground + Stepping Stones + Characters)
+        // Render world layers (parallax, ground, stepping stones, pursuer, characters)
         worldViewport.apply();
         batch.setProjectionMatrix(worldCamera.combined);
         batch.begin();
@@ -3881,12 +3873,12 @@ public class BoardScreen implements Screen {
 
         batch.end();
 
-        // 4. Render Fixed UI Stage Overlay & Modals
+        // Render fixed UI stage overlay and active modals
         hudStage.getViewport().apply();
         hudStage.act(delta);
         hudStage.draw();
 
-        // 5. Render Eerie Reaper Appearance "Bulb Going Out" Screen Burnout Effect
+        // Render reaper appearance screen burnout effect
         renderBulbBurnoutEffect(delta);
     }
 
@@ -4062,7 +4054,7 @@ public class BoardScreen implements Screen {
 
                     switch (specialMovePhase) {
                         case WINDUP:
-                            // 1. ANTICIPATION WIND-UP:
+                            // Anticipation wind-up phase
                             // Character stands on the tile while ladder surges with light and discovery registers
                             specialMoveCurrentX = startX;
                             specialMoveCurrentY = startY;
@@ -4082,7 +4074,7 @@ public class BoardScreen implements Screen {
                             break;
 
                         case IN_FLIGHT:
-                            // 2. SOARING FLIGHT ACROSS THE CELESTIAL ARC:
+                            // Flight phase across celestial arc or serpent slide curve
                             specialMoveElapsed += delta;
                             float progress = MathUtils.clamp(specialMoveElapsed / specialMoveDuration, 0f, 1f);
 
@@ -4155,7 +4147,7 @@ public class BoardScreen implements Screen {
                             break;
 
                         case LANDED:
-                            // 3. TOUCHDOWN LANDING RECOVERY:
+                            // Touchdown landing recovery phase
                             specialMoveCurrentX = destX;
                             specialMoveCurrentY = destY;
                             specialMovePhaseTimer -= delta;
@@ -4606,7 +4598,7 @@ public class BoardScreen implements Screen {
             return;
         }
 
-        // 1. SNAKE TILE -> Check Serpent Whisperer, Hazard Immunity, Snake Charmer's Flute ward first, otherwise trigger serpent ambush narrative modal
+        // Snake Tile: check serpent wards, charms, or trigger encounter
         if (tile instanceof SnakeTile) {
             // Fox Serpent Whisperer: Charms serpent, negates slide and glides +3 tiles forward!
             if (player.isSerpentWhispererActive()) {
@@ -4682,7 +4674,7 @@ public class BoardScreen implements Screen {
             showEventChoiceView(event, snakeTile);
             return;
         }
-        // 2. LADDER TILE -> Handle climbing
+        // Ladder Tile: evaluate climbing mechanics and dilemmas
         else if (tile instanceof LadderTile) {
             LadderTile ladder = (LadderTile) tile;
             if (game.getRunTracker() != null) {
@@ -4712,7 +4704,7 @@ public class BoardScreen implements Screen {
                 startSpecialMove(tileIndex, dest, true);
             }
         }
-        // 3. NORMAL TILE -> Visible Landmarks (POIs), Ambient events, or safe ground
+        // Normal Tile: evaluate landmarks, shrines, merchants, and safe ground
         else {
             TileLandmark landmark = tile.getLandmark();
             if (landmark != TileLandmark.NONE) {
@@ -4839,7 +4831,7 @@ public class BoardScreen implements Screen {
         float leftVisible = camX - viewW / 2f;
         float bottomVisible = camY - viewH / 2f;
 
-        // 0. Subterranean Foundation (Layer 0) - Pixel-matched to each Act's ground bottom edge
+        // Subterranean foundation layer: pixel-matched to each Act ground bottom edge
         Color act1Lower = Color.valueOf("#20202a");
         Color act2Lower = Color.valueOf("#173066");
         Color act3Lower = Color.valueOf("#311634");
@@ -5351,7 +5343,7 @@ public class BoardScreen implements Screen {
         Player activePlayer = game.getCurrentPlayer();
         int activePos = (activePlayer != null) ? activePlayer.getPosition() : -1;
 
-        // 1. Render all INACTIVE players first (background layers)
+        // Render inactive players on background depth layer
         for (int p = 0; p < players.size(); p++) {
             Player player = players.get(p);
             if (player == activePlayer) continue; // Active player rendered last on the topmost layer
@@ -5383,7 +5375,7 @@ public class BoardScreen implements Screen {
             batch.setColor(Color.WHITE);
         }
 
-        // 2. Render ACTIVE player LAST (guaranteed on the topmost layer and fully visible)
+        // Render active player on topmost foreground layer
         if (activePlayer != null) {
             Animation<TextureRegion> anim = walkAnimations.get(activePlayer.getCharacterClass());
             Texture charTex = game.getAssetManager().get(Assets.getCharacterTexture(activePlayer.getCharacterClass()));

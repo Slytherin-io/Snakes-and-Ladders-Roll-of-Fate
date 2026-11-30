@@ -507,7 +507,7 @@ public class EndingStoryScreen implements Screen {
     private void buildUI() {
         stage.clear();
 
-        // 1. Top Bar: SKIP TO SUMMARY (Top-Right)
+        // Skip to summary action button in top bar
         Table topBar = new Table();
         topBar.setFillParent(true);
         topBar.top().right().padTop(24).padRight(36);
@@ -532,7 +532,7 @@ public class EndingStoryScreen implements Screen {
         topBar.add(skipBtn).size(220, 48);
         stage.addActor(topBar);
 
-        // 2. Bottom Storybook Card (1360x240 px, anchored at bottom)
+        // Storybook narrative dialogue card
         Table bottomContainer = new Table();
         bottomContainer.setFillParent(true);
         bottomContainer.bottom().padBottom(36);
@@ -702,14 +702,14 @@ public class EndingStoryScreen implements Screen {
         batch.setProjectionMatrix(stage.getViewport().getCamera().combined);
         batch.begin();
 
-        // 1. Render Outgoing Slide (if transitioning)
+        // Outgoing slide crossfade
         if (transitionProgress < 1.0f && prevSlideIndex >= 0 && prevSlideIndex < slides.size()) {
             EndingSlide prevSlide = slides.get(prevSlideIndex);
             float prevAlpha = 1.0f - transitionProgress;
             renderSlideBackground(prevSlide, prevAlpha, worldW, worldH, 1.0f);
         }
 
-        // 2. Render Incoming Slide
+        // Incoming slide with Ken Burns slow zoom drift
         if (currentSlideIndex >= 0 && currentSlideIndex < slides.size()) {
             EndingSlide curSlide = slides.get(currentSlideIndex);
             float curAlpha = transitionProgress;
@@ -721,7 +721,7 @@ public class EndingStoryScreen implements Screen {
         batch.setColor(Color.WHITE);
         batch.end();
 
-        // 3. Update and Render UI Stage
+        // Interactive UI stage overlay
         stage.act(delta);
         stage.draw();
     }

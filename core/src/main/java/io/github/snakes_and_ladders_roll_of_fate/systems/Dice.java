@@ -19,7 +19,6 @@ public class Dice {
 
     }
 
-    // Getters and Setters
     public int getSides() { return sides; }
     public void setSides(int sides) { this.sides = sides; }
 

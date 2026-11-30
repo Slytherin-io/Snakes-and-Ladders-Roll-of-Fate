@@ -325,7 +325,7 @@ public class MainMenuScreen implements Screen {
         cardStyle.up = cardDrawable;
         cardStyle.over = cardHoverDrawable;
 
-        // 1. Single Player Card Button -> opens Character Select for 1 Player
+        // Single Player mode card: initializes 1-player expedition
         Button singlePlayerBtn = new Button(cardStyle);
         UIUtils.addScaleHoverEffect(singlePlayerBtn);
 
@@ -348,7 +348,7 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-        // 2. Pass & Play Card Button -> opens Character Select for 2 Players
+        // Pass & Play mode card: opens player count configuration for 2-4 local players
         Button passPlayBtn = new Button(cardStyle);
         UIUtils.addScaleHoverEffect(passPlayBtn);
 
@@ -376,7 +376,7 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-        // 3. Stack cards over the parchment scroll (contained safely inside flat paper area)
+        // Layout cards centered over parchment scroll background
         Table contentTable = new Table();
         contentTable.add(singlePlayerBtn).size(460, 98).padBottom(24).center().row();
         contentTable.add(passPlayBtn).size(460, 98).center().row();
@@ -388,7 +388,7 @@ public class MainMenuScreen implements Screen {
         scrollStack.add(scrollBg);
         scrollStack.add(contentTable);
 
-        // 4. Top "SELECT GAME MODE" badge with generous gaps
+        // Mode selection header badge
         Label modeBadge = new Label("SELECT GAME MODE", new Label.LabelStyle(badgeFont, Color.WHITE));
         modeBadge.setAlignment(Align.center);
 
@@ -396,7 +396,7 @@ public class MainMenuScreen implements Screen {
         badgeTable.setBackground(UIUtils.createRoundedDrawable(380, 60, 20, pillBrown));
         badgeTable.add(modeBadge).pad(8, 40, 8, 40);
 
-        // 5. Bottom "BACK" button
+        // Navigation back to primary menu
         TextButton.TextButtonStyle backStyle = new TextButton.TextButtonStyle();
         backStyle.up = UIUtils.createRoundedDrawable(180, 52, 18, pillBrown);
         backStyle.font = badgeFont;
@@ -420,7 +420,7 @@ public class MainMenuScreen implements Screen {
         gameModeFocusables.add(passPlayBtn);
         gameModeFocusables.add(backButton);
 
-        // 6. Outer Game Mode Table
+        // Composite Game Mode modal container
         gameModeTable = new Table();
         gameModeTable.setFillParent(true);
         gameModeTable.setVisible(false);
@@ -435,7 +435,7 @@ public class MainMenuScreen implements Screen {
      * Lets the host pick between 2, 3, or 4 players using left and right arrows.
      */
     private void buildPlayerCountDialog(Color darkBrown, Color pillBrown) {
-        // 1. Top Badge: "NUMBER OF PLAYERS"
+        // Player count header badge
         Label countBadge = new Label("NUMBER OF PLAYERS", new Label.LabelStyle(badgeFont, Color.WHITE));
         countBadge.setAlignment(Align.center);
 
@@ -443,7 +443,7 @@ public class MainMenuScreen implements Screen {
         badgeTable.setBackground(UIUtils.createRoundedDrawable(420, 60, 20, pillBrown));
         badgeTable.add(countBadge).pad(8, 40, 8, 40);
 
-        // 2. Center Stepper Content
+        // Interactive stepper content with clamped 2-4 range
         Table contentTable = new Table();
 
         // Multi-player icon
@@ -520,7 +520,7 @@ public class MainMenuScreen implements Screen {
         scrollStack.add(scrollBg);
         scrollStack.add(contentTable);
 
-        // 3. Bottom Action Buttons: BACK & ENTER
+        // Action controls: Back and Enter confirmation
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.up = UIUtils.createRoundedDrawable(180, 52, 18, pillBrown);
         btnStyle.font = badgeFont;
@@ -561,7 +561,7 @@ public class MainMenuScreen implements Screen {
         bottomBtnTable.add(backButton).size(180, 52).padRight(30);
         bottomBtnTable.add(enterButton).size(180, 52);
 
-        // 4. Outer Player Count Table
+        // Composite Player Count modal layout
         playerCountTable = new Table();
         playerCountTable.setFillParent(true);
         playerCountTable.setVisible(false);
@@ -870,7 +870,7 @@ public class MainMenuScreen implements Screen {
         CharacterClass[] classes = CharacterClass.values();
         CharacterClass cls = classes[currentCharacterIndex];
 
-        // 1. Text labels & stat pills
+        // Update hero attribute labels and vital stats
         charNameLabel.setText(cls.getName().toUpperCase());
         charTitleLabel.setText(cls.getTitle());
         if (charHpValLabel != null)  charHpValLabel.setText(String.valueOf(cls.getBaseHealth()));
@@ -886,7 +886,7 @@ public class MainMenuScreen implements Screen {
         String startItem = cls.getStartingItemName();
         charPerkLabel.setText(skillDesc + (startItem != null ? "\nItem: " + startItem : ""));
 
-        // 2. Refresh clickable roster pips
+        // Refresh clickable roster indicator pips
         if (rosterPipsRow != null) {
             rosterPipsRow.clear();
             for (int i = 0; i < classes.length; i++) {
@@ -911,7 +911,7 @@ public class MainMenuScreen implements Screen {
             }
         }
 
-        // 3. Character sprite texture & initial frame
+        // Animated sprite preview and resting frame
         charAnimTimer = 0f;
         Animation<TextureRegion> anim = charAnimations.get(cls);
         if (anim != null) {
@@ -921,14 +921,14 @@ public class MainMenuScreen implements Screen {
             characterImage.setDrawable(new TextureRegionDrawable(new TextureRegion(charTex)));
         }
 
-        // 4. Top badge title: indicates which player is choosing
+        // Header badge indicating turn-by-turn chooser
         if (totalSelectingPlayers == 1) {
             characterBadge.setText("CHOOSE YOUR HERO");
         } else {
             characterBadge.setText("PLAYER " + (selectingPlayerIndex + 1) + ": SELECT HERO");
         }
 
-        // 5. Approach A (Locking mechanism via overlay stamp - zero layout shift):
+        // Duplicate selection lock: visually dim taken heroes with non-destructive overlay
         if (chosenClasses.contains(cls)) {
             int takenBy = chosenClasses.indexOf(cls) + 1;
             lockBanner.setText("LOCKED BY P" + takenBy);
@@ -954,7 +954,7 @@ public class MainMenuScreen implements Screen {
     private void buildSettingsDialog(Color darkBrown, Color pillBrown) {
         Slider.SliderStyle sliderStyle = UIUtils.createSliderStyle(darkBrown, darkBrown);
 
-        // 1. Music volume controls
+        // Music volume adjustment slider
         Slider musicSlider = new Slider(0, 10, 1, false, sliderStyle);
         musicSliderRef = musicSlider;
         int musicVal = Math.round(game.getAudioManager().getMusicVolume() * 10f);
@@ -970,7 +970,7 @@ public class MainMenuScreen implements Screen {
             }
         });
 
-        // 2. Sound Effects (SFX) volume controls
+        // Sound Effects (SFX) volume adjustment slider
         Slider sfxSlider = new Slider(0, 10, 1, false, sliderStyle);
         sfxSliderRef = sfxSlider;
         int sfxVal = Math.round(game.getAudioManager().getSfxVolume() * 10f);
@@ -991,7 +991,7 @@ public class MainMenuScreen implements Screen {
         Image soundIcon = new Image(game.getAssetManager().get(Assets.ICON_SOUND));
         Image musicIcon = new Image(game.getAssetManager().get(Assets.ICON_MUSIC));
 
-        // 3. Layout sliders centered over the parchment
+        // Volume control rows centered over parchment scroll
         Table contentTable = new Table();
 
         // Music row
@@ -1010,7 +1010,7 @@ public class MainMenuScreen implements Screen {
         contentTable.add(sfxSlider).width(360).padRight(16);
         contentTable.add(sfxNum).width(44).left().row();
 
-        // 4. Layer content table over the scroll graphic
+        // Layer parchment graphic with volume settings controls
         Image scrollBg = new Image(game.getAssetManager().get(Assets.SCROLL));
         scrollBg.setScaling(Scaling.stretch);
 
@@ -1018,7 +1018,7 @@ public class MainMenuScreen implements Screen {
         scrollStack.add(scrollBg);
         scrollStack.add(contentTable);
 
-        // 5. Top "SETTINGS" badge with generous horizontal padding
+        // Settings modal title badge
         Label settingsBadge = new Label("SETTINGS", new Label.LabelStyle(badgeFont, Color.WHITE));
         settingsBadge.setAlignment(Align.center);
 
@@ -1026,7 +1026,7 @@ public class MainMenuScreen implements Screen {
         badgeTable.setBackground(UIUtils.createRoundedDrawable(280, 60, 20, pillBrown));
         badgeTable.add(settingsBadge).pad(8, 40, 8, 40);
 
-        // 6. Bottom "BACK" button
+        // Navigation back to caller
         TextButton.TextButtonStyle backStyle = new TextButton.TextButtonStyle();
         backStyle.up = UIUtils.createRoundedDrawable(180, 52, 18, pillBrown);
         backStyle.font = badgeFont;
@@ -1049,7 +1049,7 @@ public class MainMenuScreen implements Screen {
         settingsFocusables.add(sfxSlider);
         settingsFocusables.add(backButton);
 
-        // 7. Outer Settings Table
+        // Composite Settings dialog container
         settingsTable = new Table();
         settingsTable.setFillParent(true);
         settingsTable.setVisible(false);

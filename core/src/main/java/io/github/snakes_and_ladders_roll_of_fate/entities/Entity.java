@@ -24,7 +24,6 @@ public abstract class Entity {
         this.position += steps;
     }
 
-    // Getters and Setters
     public int getAttack() { return attack; }
     public void setAttack(int attack) { this.attack = attack; }
 

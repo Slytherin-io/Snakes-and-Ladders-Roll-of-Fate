@@ -156,7 +156,7 @@ public class Board {
         // =========================================================================
         Set<Integer> reservedDestinations = new HashSet<>();
 
-        // 1. Resolve Ladders (must jump >= minLadderJump forward to a safe Normal tile)
+        // Resolve Ladders: must advance by at least minLadderJump onto a safe Normal tile
         for (int pos = 1; pos <= boardSize; pos++) {
             if (planned[pos] != PlannedType.LADDER) continue;
 
@@ -185,7 +185,7 @@ public class Board {
             }
         }
 
-        // 2. Resolve Snakes (must drop >= minSnakeDrop backward to a safe Normal tile)
+        // Resolve Snakes: must descend by at least minSnakeDrop onto a safe Normal tile
         for (int pos = 1; pos <= boardSize; pos++) {
             if (planned[pos] != PlannedType.SNAKE) continue;
 
@@ -431,7 +431,6 @@ public class Board {
         return count;
     }
 
-    // Getters and Setters
     public int getBoardSize() { return boardSize; }
 
     public List<Tile> getTiles() { return tiles; }

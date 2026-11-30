@@ -14,9 +14,7 @@ import java.util.List;
  */
 public class EventRepository {
 
-    // =========================================================================
-    // 1. WANDERING MERCHANT DILEMMAS (Physical Barter & Supplies)
-    // =========================================================================
+    // Wandering Merchant Dilemmas: Barter, trade, and equipment offerings
     public static Event createProceduralMerchantEvent(int tilePosition) {
         String[] story = EventStoryGenerator.generateMerchantStory(tilePosition);
         int act = EventStoryGenerator.getAct(tilePosition);
@@ -107,9 +105,7 @@ public class EventRepository {
         return merchant;
     }
 
-    // =========================================================================
-    // 2. ANCIENT SHRINE DILEMMAS (Physical Relics & Blessings)
-    // =========================================================================
+    // Ancient Shrine Dilemmas: Physical relics, blessings, and curse cleansing
     public static Event createProceduralShrineEvent(int tilePosition) {
         String[] story = EventStoryGenerator.generateShrineStory(tilePosition);
         int act = EventStoryGenerator.getAct(tilePosition);
@@ -167,9 +163,7 @@ public class EventRepository {
         return shrine;
     }
 
-    // =========================================================================
-    // 3. SERPENT AMBUSH DILEMMAS (Combat vs Tactical Bypass vs Tail Slide)
-    // =========================================================================
+    // Serpent Ambush Dilemmas: Combat vs tactical bypass vs tail slide
     public static Event createProceduralSnakeEvent(int tilePosition) {
         String[] story = EventStoryGenerator.generateSnakeStory(tilePosition);
         int act = EventStoryGenerator.getAct(tilePosition);
@@ -209,9 +203,7 @@ public class EventRepository {
         return snake;
     }
 
-    // =========================================================================
-    // 4. CELESTIAL LADDER DILEMMAS (Safe Climb vs Apex Leap vs Scavenge)
-    // =========================================================================
+    // Celestial Ladder Dilemmas: Safe climb vs apex leap vs scavenge
     public static Event createProceduralLadderEvent(int tilePosition) {
         String[] story = EventStoryGenerator.generateLadderStory(tilePosition);
         int act = EventStoryGenerator.getAct(tilePosition);
@@ -241,9 +233,7 @@ public class EventRepository {
         return ladder;
     }
 
-    // =========================================================================
-    // 5. CROSSROADS DILEMMAS (Physical Route Choices)
-    // =========================================================================
+    // Crossroads Dilemmas: Alternate route choices and scenic trails
     public static Event createProceduralCrossroadsEvent(int tilePosition) {
         String[] story = EventStoryGenerator.generateCrossroadsStory(tilePosition);
         int act = EventStoryGenerator.getAct(tilePosition);
@@ -277,9 +267,7 @@ public class EventRepository {
         return crossroads;
     }
 
-    // =========================================================================
-    // 6. TREASURE CACHE DILEMMAS (Clear Chest Interactions)
-    // =========================================================================
+    // Treasure Cache Dilemmas: Chest inspection, traps, and lockpicking
     public static Event createProceduralTreasureEvent(int tilePosition) {
         String[] story = EventStoryGenerator.generateTreasureStory(tilePosition);
         int act = EventStoryGenerator.getAct(tilePosition);

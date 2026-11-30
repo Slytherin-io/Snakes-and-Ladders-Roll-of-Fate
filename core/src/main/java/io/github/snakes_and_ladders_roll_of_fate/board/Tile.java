@@ -97,7 +97,6 @@ public abstract class Tile {
 
     public abstract void onLand(Player player);
 
-    // Getters and Setters
     public int getPosition() { return position; }
 
     public void setPosition(int position) { this.position = position; }

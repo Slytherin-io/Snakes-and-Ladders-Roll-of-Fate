@@ -123,7 +123,6 @@ public class Inventory {
         return null;
     }
 
-    // Getters and Setters
     public List<Item> getItems() { return items; }
     public int getCapacity() { return capacity; }
     public void setCapacity(int capacity) { this.capacity = capacity; }

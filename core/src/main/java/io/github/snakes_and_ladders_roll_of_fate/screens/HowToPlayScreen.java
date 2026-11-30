@@ -156,9 +156,7 @@ public class HowToPlayScreen implements Screen {
         }
     }
 
-    // =====================================================================
-    //  STEP CARD HELPERS
-    // =====================================================================
+    // Guide card layout helpers
     private Table stepCard(int number, String title) {
         Table card = new Table();
         card.top().left();
@@ -214,7 +212,7 @@ public class HowToPlayScreen implements Screen {
     private void buildGuide() {
         contentTable.clear();
 
-        // STEP 1
+        // Hero archetypes and dual skill loadouts
         Table s1 = stepCard(1, "PICK YOUR HERO");
         line(s1, "Four heroes, one per player: Cat, Turtle, Fox, Raccoon.");
         line(s1, "Every hero has 2 distinct abilities: an exploration skill on the board (Q or E) and a combat skill in battle (5). Both start READY (0 turn cooldown) on Turn 1!");
@@ -225,7 +223,7 @@ public class HowToPlayScreen implements Screen {
         line(s1, "Fragile heroes earn bonus EXP faster; tanks simply survive longer.");
         addCard(s1);
 
-        // STEP 2
+        // Movement mechanics and 3-Act progression
         Table s2 = stepCard(2, "ROLL AND CLIMB");
         line(s2, "Press SPACE or R to roll the D6 and advance tile by tile. The climb is 100 tiles.");
         line(s2, "Act 1: Emerald Forest (Tiles 1-30) | Act 2: Deep Caverns (Tiles 31-70) | Act 3: Crimson Summit (Tiles 71-100).");
@@ -233,7 +231,7 @@ public class HowToPlayScreen implements Screen {
         whisper(s2, "Legend: the summit is not an empty throne. Something old waits at the top of the last tile.", warden);
         addCard(s2);
 
-        // STEP 3
+        // Board tiles, ladders, and serpent encounters
         Table s3 = stepCard(3, "READ THE TILES");
         line(s3, "Plain stone: safe ground. Grants EXP and reveals trail narratives.");
         line(s3, "LADDER: climb higher. Apex rungs may tempt you with risky shortcuts!");
@@ -241,7 +239,7 @@ public class HowToPlayScreen implements Screen {
         line(s3, "Lose or flee, and you slide down the coils unless warded by a shield or cunning lore.");
         addCard(s3);
 
-        // STEP 4
+        // Tactical turn-based combat system
         Table s4 = stepCard(4, "FIGHT SMART");
         line(s4, "ATTACK (1): roll the D20. 20 is a crit, 1 is a miss, in between adds a small bonus.");
         line(s4, "DEFEND (2): halves incoming damage and extinguishes burning status effects!");
@@ -250,7 +248,7 @@ public class HowToPlayScreen implements Screen {
         whisper(s4, "Whisper: not every foe lets you run immediately. Stand your ground through the opening turns before a path opens.", shepherd);
         addCard(s4);
 
-        // STEP 5
+        // Serpent archetypes and combat behaviors
         Table s5 = stepCard(5, "KNOW YOUR SERPENTS");
         line(s5, "Venomous Viper: high attack, low health. Its bite poisons you for 3 turns.");
         line(s5, "Armored Python: tough and slow, regenerating health every turn.");
@@ -258,7 +256,7 @@ public class HowToPlayScreen implements Screen {
         line(s5, "Deeper tiles breed stronger serpents. Bring potions and relics.");
         addCard(s5);
 
-        // STEP 6
+        // Inventory capacity, single-use relics, and satchel management
         Table s6 = stepCard(6, "MIND YOUR SATCHEL");
         line(s6, "Four slots. On the board, use one item per turn before rolling (I or TAB) or drop unneeded gear.");
         line(s6, "All relics and equipment are powerful single-use items (durability 1) providing tactical buffs and hazard shields.");
@@ -266,7 +264,7 @@ public class HowToPlayScreen implements Screen {
         line(s6, "Full satchel on victory? Swap an existing item or decline the drop without penalty.");
         addCard(s6);
 
-        // STEP 7
+        // Procedural story events, dilemmas, and shrine purifications
         Table s7 = stepCard(7, "WALK THE TRAIL'S CHOICES");
         line(s7, "Events offer choices; many roll a D20 against a hidden difficulty.");
         line(s7, "Some options need HP, EXP, a shield (DEFENSE/WARD item), or an item to barter.");
@@ -275,7 +273,7 @@ public class HowToPlayScreen implements Screen {
         whisper(s7, "Whisper: travelers speak of a quiet watcher on the middle trail. He does not hunt - he waits for the weary. Keep your strength up.", shepherd);
         addCard(s7);
 
-        // STEP 8
+        // Climactic summit trial and multi-phase ascension
         Table s8 = stepCard(8, "CLAIM THE SUMMIT");
         line(s8, "Tile 100 ends the board - and begins the final trial against the eternal guardian.");
         line(s8, "The guardian fights in two phases: celestial judgment followed by solar fury.");
