@@ -1,0 +1,330 @@
+package io.github.snakes_and_ladders_roll_of_fate.screens;
+
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
+import com.badlogic.gdx.Screen;
+import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
+import com.badlogic.gdx.math.MathUtils;
+import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.utils.ChangeListener;
+import com.badlogic.gdx.utils.Align;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
+import io.github.snakes_and_ladders_roll_of_fate.RollOfFateGame;
+import io.github.snakes_and_ladders_roll_of_fate.audio.AudioManager;
+import io.github.snakes_and_ladders_roll_of_fate.ui.UIUtils;
+
+/**
+ * How To Play — a single scrollable, eight-step walkthrough of the climb.
+ * Boss names and mechanics are deliberately withheld; only whispers and
+ * legends hint at what waits on the middle trail and at the summit.
+ * Scroll: mouse wheel / UP-DOWN / PAGE UP-DOWN / HOME-END.  ESC returns to menu.
+ */
+public class HowToPlayScreen implements Screen {
+
+    private final RollOfFateGame game;
+    private Stage stage;
+    private ScrollPane scrollPane;
+    private Table contentTable;
+
+    private static final float CONTENT_WIDTH = 1400f;
+
+    // Fonts
+    private BitmapFont badgeFont, subFont, stepNumFont, stepTitleFont,
+        bodyFont, whisperFont, navFont, hintFont;
+
+    // Palette
+    private final Color leather   = Color.valueOf("#c89259");
+    private final Color pillBrown = Color.valueOf("#854b25");
+    private final Color gold      = Color.valueOf("#ffd54f");
+    private final Color cream     = Color.valueOf("#fffdfa");
+    private final Color darkInk   = Color.valueOf("#361704");
+    private final Color shepherd  = Color.valueOf("#b39ddb"); // pale violet whisper
+    private final Color warden    = Color.valueOf("#ffb74d"); // amber legend
+
+    public HowToPlayScreen(RollOfFateGame game) {
+        this.game = game;
+    }
+
+    @Override
+    public void show() {
+        stage = new Stage(new ExtendViewport(1920, 1080));
+        Gdx.input.setInputProcessor(stage);
+
+        badgeFont     = UIUtils.createFont("ui/Fredoka-Bold.ttf", 32, Color.WHITE);
+        subFont       = UIUtils.createFont("ui/Fredoka-SemiBold.ttf", 22, Color.valueOf("#e8d5b5"));
+        stepNumFont   = UIUtils.createFont("ui/Fredoka-Bold.ttf", 34, darkInk);
+        stepTitleFont = UIUtils.createFont("ui/Fredoka-Bold.ttf", 28, gold);
+        bodyFont      = UIUtils.createFont("ui/Fredoka-SemiBold.ttf", 25, cream);
+        whisperFont   = UIUtils.createFont("ui/Fredoka-SemiBold.ttf", 22, cream);
+        navFont       = UIUtils.createFont("ui/Fredoka-Bold.ttf", 24, Color.WHITE);
+        hintFont      = UIUtils.createFont("ui/Fredoka-SemiBold.ttf", 18, Color.valueOf("#c9a876"));
+
+        buildLayout();
+        buildGuide();
+        scrollPane.layout();
+        scrollPane.setScrollY(0);
+        stage.setScrollFocus(scrollPane);
+    }
+
+    // =====================================================================
+    //  SHELL
+    // =====================================================================
+    private void buildLayout() {
+        Table root = new Table();
+        root.setFillParent(true);
+        root.center();
+
+        // Badge
+        Label badge = new Label("HOW TO PLAY", new Label.LabelStyle(badgeFont, Color.WHITE));
+        Table badgeBox = new Table();
+        badgeBox.setBackground(UIUtils.createRoundedDrawable(400, 64, 20, pillBrown));
+        badgeBox.add(badge).pad(8, 44, 8, 44);
+        root.add(badgeBox).size(400, 64).padBottom(8).center().row();
+
+        // Subtitle
+        Label sub = new Label("The whole climb, in eight short steps.", new Label.LabelStyle(subFont, Color.valueOf("#e8d5b5")));
+        sub.setAlignment(Align.center);
+        root.add(sub).padBottom(12).center().row();
+
+        // Scroll panel
+        Table panel = new Table();
+        panel.setBackground(UIUtils.createRoundedDrawable(1520, 780, 22,
+            Color.valueOf("#261105fa"), leather, 4));
+        panel.pad(20, 26, 20, 26);
+
+        contentTable = new Table();
+        contentTable.top().left();
+
+        ScrollPane.ScrollPaneStyle spStyle = new ScrollPane.ScrollPaneStyle();
+        spStyle.vScroll     = UIUtils.createRoundedDrawable(16, 60, 8, Color.valueOf("#120701"));
+        spStyle.vScrollKnob = UIUtils.createRoundedDrawable(16, 90, 8, leather, pillBrown, 2);
+
+        scrollPane = new ScrollPane(contentTable, spStyle);
+        scrollPane.setFadeScrollBars(false);
+        scrollPane.setScrollingDisabled(true, false);
+        scrollPane.setOverscroll(false, false);
+        scrollPane.setSmoothScrolling(true);
+        scrollPane.setScrollbarsVisible(true);
+
+        panel.add(scrollPane).expand().fill();
+        root.add(panel).size(1520, 780).padBottom(6).center().row();
+
+        // Scroll hint
+        Label hint = new Label("SCROLL: MOUSE WHEEL or UP / DOWN   |   ESC: BACK TO MENU",
+            new Label.LabelStyle(hintFont, Color.valueOf("#c9a876")));
+        hint.setAlignment(Align.center);
+        root.add(hint).padBottom(8).center().row();
+
+        // Back button
+        TextButton.TextButtonStyle backStyle = new TextButton.TextButtonStyle();
+        backStyle.up = UIUtils.createRoundedDrawable(280, 56, 16, pillBrown);
+        backStyle.over = UIUtils.createRoundedDrawable(280, 56, 16, Color.valueOf("#9c572b"));
+        backStyle.font = navFont;
+        backStyle.fontColor = Color.WHITE;
+        TextButton backBtn = new TextButton("BACK TO MENU", backStyle);
+        UIUtils.addScaleHoverEffect(backBtn);
+        backBtn.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent e, Actor a) { returnToMenu(); }
+        });
+        root.add(backBtn).size(280, 56).center().row();
+
+        stage.addActor(root);
+    }
+
+    private void returnToMenu() {
+        if (game.getAudioManager() != null) game.getAudioManager().playSound(AudioManager.SoundEffect.CLICK);
+        game.setScreen(new MainMenuScreen(game));
+    }
+
+    // =====================================================================
+    //  STEP CARD HELPERS
+    // =====================================================================
+    private Table stepCard(int number, String title) {
+        Table card = new Table();
+        card.top().left();
+        card.setBackground(UIUtils.createRoundedDrawable(1400, 200, 16,
+            Color.valueOf("#150802f0"), pillBrown, 2));
+        card.pad(18, 24, 18, 24);
+
+        Table header = new Table();
+        Label num = new Label(String.valueOf(number), new Label.LabelStyle(stepNumFont, darkInk));
+        num.setAlignment(Align.center);
+        Table numBadge = new Table();
+        numBadge.setBackground(UIUtils.createRoundedDrawable(64, 64, 16, gold, leather, 2));
+        numBadge.add(num).size(64, 64).center();
+        header.add(numBadge).size(64, 64).padRight(18);
+
+        Label titleLabel = new Label(title, new Label.LabelStyle(stepTitleFont, gold));
+        titleLabel.setAlignment(Align.left);
+        header.add(titleLabel).expandX().left();
+        card.add(header).width(1352).left().padBottom(10).row();
+        return card;
+    }
+
+    private Table keyCard(String title) {
+        Table card = new Table();
+        card.top().left();
+        card.setBackground(UIUtils.createRoundedDrawable(1400, 120, 16,
+            Color.valueOf("#150802f0"), leather, 2));
+        card.pad(16, 24, 16, 24);
+        Label titleLabel = new Label(title, new Label.LabelStyle(stepTitleFont, gold));
+        card.add(titleLabel).left().padBottom(8).row();
+        return card;
+    }
+
+    private void line(Table card, String text) {
+        Label l = new Label("-  " + text, new Label.LabelStyle(bodyFont, cream));
+        l.setWrap(true);
+        card.add(l).width(1340).left().padBottom(6).row();
+    }
+
+    private void whisper(Table card, String text, Color color) {
+        Label l = new Label(text, new Label.LabelStyle(whisperFont, color));
+        l.setWrap(true);
+        card.add(l).width(1340).left().padTop(6).padBottom(2).row();
+    }
+
+    private void addCard(Table card) {
+        contentTable.add(card).width(CONTENT_WIDTH).padBottom(18).row();
+    }
+
+    // =====================================================================
+    //  THE EIGHT STEPS
+    // =====================================================================
+    private void buildGuide() {
+        contentTable.clear();
+
+        // STEP 1
+        Table s1 = stepCard(1, "PICK YOUR HERO");
+        line(s1, "Four heroes, one per player: Cat, Turtle, Fox, Raccoon.");
+        line(s1, "Each has a unique SKILL on a 4-turn cooldown, plus a starting item.");
+        line(s1, "Cat hits twice. Turtle blocks and ripostes. Fox always crits. Raccoon loots a heal on kill.");
+        line(s1, "Fragile heroes earn bonus EXP faster; tanks simply survive longer.");
+        addCard(s1);
+
+        // STEP 2
+        Table s2 = stepCard(2, "ROLL AND CLIMB");
+        line(s2, "Press SPACE (or ROLL) to throw the D6 and hop tile by tile.");
+        line(s2, "The mountain is 100 tiles: forest, then caverns, then the crimson summit.");
+        line(s2, "Every tile you land on can help you, hurt you, or test you.");
+        whisper(s2, "Legend: the summit is not an empty throne. Something old waits at the top of the last tile.", warden);
+        addCard(s2);
+
+        // STEP 3
+        Table s3 = stepCard(3, "READ THE TILES");
+        line(s3, "Plain stone: safe ground. Grants EXP, sometimes a trail event.");
+        line(s3, "LADDER: climb higher. Occasionally a D20 check decides your grip.");
+        line(s3, "SNAKE: a serpent ambush. Win to hold your ground and earn loot.");
+        line(s3, "Lose or flee, and you slide back down the coils.");
+        addCard(s3);
+
+        // STEP 4
+        Table s4 = stepCard(4, "FIGHT SMART");
+        line(s4, "ATTACK: roll the D20. 20 is a crit, 1 is a miss, in between adds a small bonus.");
+        line(s4, "DEFEND: +5 DEF against the next hit. SKILL: your class power.");
+        line(s4, "ITEM: use one satchel item, ending your turn. ESCAPE: a D20 of 10+ slips away.");
+        whisper(s4, "Whisper: not every foe lets you run. Some doors only open after you have stood your ground a while.", shepherd);
+        addCard(s4);
+
+        // STEP 5
+        Table s5 = stepCard(5, "KNOW YOUR SERPENTS");
+        line(s5, "Venomous Viper: high attack, low health. Its bite poisons you for 3 turns.");
+        line(s5, "Armored Python: tough and slow, regenerating 5 HP every turn.");
+        line(s5, "Shadow Asp: dodges 1 in 5 attacks and crits on rolls of 18+.");
+        line(s5, "Deeper tiles breed stronger serpents. Bring potions.");
+        addCard(s5);
+
+        // STEP 6
+        Table s6 = stepCard(6, "MIND YOUR SATCHEL");
+        line(s6, "Four slots. On the board, use one item per turn before rolling (TAB).");
+        line(s6, "Potions are consumed; gear wears down and breaks at zero durability.");
+        line(s6, "Cursed items are dead weight. Travel items do not work mid-battle.");
+        line(s6, "Loot scales with your level. Full bag? Swap an item or leave the drop.");
+        addCard(s6);
+
+        // STEP 7
+        Table s7 = stepCard(7, "WALK THE TRAIL'S CHOICES");
+        line(s7, "Events offer choices; many roll a D20 against a hidden difficulty.");
+        line(s7, "Some options need HP, EXP, a shield, or an item to barter.");
+        line(s7, "Consequences are revealed only after you choose. Choose boldly.");
+        whisper(s7, "Whisper: travelers speak of a quiet watcher on the middle trail. He does not hunt - he waits for the weary. Keep your strength up.", shepherd);
+        addCard(s7);
+
+        // STEP 8
+        Table s8 = stepCard(8, "CLAIM THE SUMMIT");
+        line(s8, "Tile 100 ends the board - and begins the final trial.");
+        line(s8, "Your whole expedition is recorded for the summary that follows.");
+        whisper(s8, "Legend: the gate's keeper must be beaten twice - once in body, once in flame.", warden);
+        whisper(s8, "Legend: win, and climbers wake in warm sunlight, alive again. Lose, and they sleep peacefully above the clouds.", warden);
+        addCard(s8);
+
+        // QUICK KEYS
+        Table keys = keyCard("QUICK KEYS");
+        line(keys, "SPACE roll   |   TAB satchel   |   1-5 battle actions   |   ENTER continue");
+        line(keys, "Arrows + ENTER menus   |   ESC pause / back   |   Mouse wheel scroll this guide");
+        addCard(keys);
+
+        contentTable.invalidateHierarchy();
+    }
+
+    // =====================================================================
+    //  LOOP & LIFECYCLE
+    // =====================================================================
+    @Override
+    public void render(float delta) {
+        Gdx.gl.glClearColor(0.09f, 0.05f, 0.03f, 1f);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        float speed = 620f;
+        if (Gdx.input.isKeyPressed(Input.Keys.DOWN)) {
+            scrollPane.setScrollY(MathUtils.clamp(scrollPane.getScrollY() + speed * delta, 0, scrollPane.getMaxY()));
+        }
+        if (Gdx.input.isKeyPressed(Input.Keys.UP)) {
+            scrollPane.setScrollY(MathUtils.clamp(scrollPane.getScrollY() - speed * delta, 0, scrollPane.getMaxY()));
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.PAGE_DOWN)) {
+            scrollPane.setScrollY(MathUtils.clamp(scrollPane.getScrollY() + scrollPane.getHeight(), 0, scrollPane.getMaxY()));
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.PAGE_UP)) {
+            scrollPane.setScrollY(MathUtils.clamp(scrollPane.getScrollY() - scrollPane.getHeight(), 0, scrollPane.getMaxY()));
+        }
+        if (Gdx.input.isKeyJustPressed(Input.Keys.HOME)) scrollPane.setScrollY(0);
+        if (Gdx.input.isKeyJustPressed(Input.Keys.END))  scrollPane.setScrollY(scrollPane.getMaxY());
+
+        stage.act(delta);
+        stage.draw();
+
+        if (Gdx.input.isKeyJustPressed(Input.Keys.ESCAPE)) returnToMenu();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        if (width <= 0 || height <= 0) return;
+        stage.getViewport().update(width, height, true);
+    }
+
+    @Override public void pause() {}
+    @Override public void resume() {}
+    @Override public void hide() {}
+
+    @Override
+    public void dispose() {
+        if (stage != null) stage.dispose();
+        if (badgeFont != null) badgeFont.dispose();
+        if (subFont != null) subFont.dispose();
+        if (stepNumFont != null) stepNumFont.dispose();
+        if (stepTitleFont != null) stepTitleFont.dispose();
+        if (bodyFont != null) bodyFont.dispose();
+        if (whisperFont != null) whisperFont.dispose();
+        if (navFont != null) navFont.dispose();
+        if (hintFont != null) hintFont.dispose();
+    }
+}

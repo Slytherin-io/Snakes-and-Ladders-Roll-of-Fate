@@ -1019,10 +1019,15 @@ public class BattleScreen implements Screen {
                         return;
                     }
                     startPlayerSkillAnimation();
+                if (battleSystem.getCurrentState() == BattleState.PLAYER_TURN && playerLungeTimer <= 0f && enemyLungeTimer <= 0f) {
+                    if (game.getAudioManager() != null) game.getAudioManager().playSound(AudioManager.SoundEffect.LEVEL_UP);
+                    if (player.getCharacterClass() == CharacterClass.TURTLE){
+                        spawnFloatingText(PLAYER_X, CHAR_DRAW_Y + 160f, "GUARD AND RIPOSTE", Color.valueOf("#ffd54f"), false);}
+                    battleSystem.onPlayerUseSkill();
                     syncUi();
                 }
             }
-        });
+        }});
 
         // Item Listener
         btnItem.addListener(new ChangeListener() {
@@ -2094,6 +2099,7 @@ public class BattleScreen implements Screen {
             btnSkill.setText(formatSkillButtonText(skillBtnText));
             btnSkill.setColor(1, 1, 1, playerTurn ? 1f : 0.5f);
         }
+
         if (!isDawnWardenBattle() && !isPaleShepherdBattle()) {
             btnEscape.setColor(1, 1, 1, alpha);
             btnEscape.setDisabled(!playerTurn);

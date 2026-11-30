@@ -55,6 +55,7 @@ public class MainMenuScreen implements Screen {
     private Stage stage;
     // Add these fields at the top of the class
     private TextButton playButton;
+    private TextButton howToPlayButton;
     private TextButton settingsButton;
     private TextButton exitButton;
     private Color btnNormal;
@@ -193,10 +194,12 @@ public class MainMenuScreen implements Screen {
         Skin skin = game.getAssetManager().get(Assets.UI_SKIN);
 
         playButton = new TextButton("Play Game", skin);
+        howToPlayButton = new TextButton("How to Play", skin);
         settingsButton = new TextButton("Settings", skin);
         exitButton = new TextButton("Exit", skin);
 
         playButton.getLabel().setFontScale(2.5f);
+        howToPlayButton.getLabel().setFontScale(2.5f);
         settingsButton.getLabel().setFontScale(2.5f);
         exitButton.getLabel().setFontScale(2.5f);
 
@@ -209,18 +212,22 @@ public class MainMenuScreen implements Screen {
 
         // Register for arrow-key navigation (order matters: top to bottom)
         menuFocusables.add(playButton);
+        menuFocusables.add(howToPlayButton);
         menuFocusables.add(settingsButton);
         menuFocusables.add(exitButton);
         makeFocusable(playButton);
+        makeFocusable(howToPlayButton);
         makeFocusable(settingsButton);
         makeFocusable(exitButton);
 
         playButton.getLabel().setAlignment(Align.center);
+        howToPlayButton.getLabel().setAlignment(Align.center);
         settingsButton.getLabel().setAlignment(Align.center);
         exitButton.getLabel().setAlignment(Align.center);
 
         // Hover scale animations
         UIUtils.addScaleHoverEffect(playButton);
+        UIUtils.addScaleHoverEffect(howToPlayButton);
         UIUtils.addScaleHoverEffect(settingsButton);
         UIUtils.addScaleHoverEffect(exitButton);
 
@@ -233,6 +240,12 @@ public class MainMenuScreen implements Screen {
                 gameModeTable.setVisible(true);
                 gameModeFocusIdx = 0;
                 UIUtils.applyFocusVisuals(gameModeFocusables, gameModeFocusIdx);
+            }
+        });
+        howToPlayButton.addListener(new ChangeListener() {
+            @Override public void changed(ChangeEvent event, Actor actor) {
+                game.getAudioManager().playSound(AudioManager.SoundEffect.CLICK);
+                game.setScreen(new HowToPlayScreen(game));
             }
         });
 
@@ -261,6 +274,7 @@ public class MainMenuScreen implements Screen {
         menuTable.setFillParent(true);
         menuTable.add(titleImage).size(800, 400).padBottom(15).center().row();
         menuTable.add(playButton).size(400, 80).padBottom(20).center().row();
+        menuTable.add(howToPlayButton).size(400, 80).padBottom(20).center().row();
         menuTable.add(settingsButton).size(400, 80).padBottom(20).center().row();
         menuTable.add(exitButton).size(400, 80).center().row();
 
