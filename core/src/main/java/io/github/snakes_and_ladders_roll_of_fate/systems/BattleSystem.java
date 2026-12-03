@@ -10,9 +10,9 @@ import io.github.snakes_and_ladders_roll_of_fate.items.Item;
 import java.util.Scanner;
 
 /**
- * UI-driven battle state machine for LibGDX, with console loop support.
+ * UI-driven battle state machine for LibGDX, with synchronous console loop support.
  * BattleScreen buttons call the onPlayerX() methods with enemy turns running on a Timer,
- * while ConsoleTestGame / tests can run the synchronous runBattle() method.
+ * while automated verification tests can run the synchronous runBattle() method.
  */
 public class BattleSystem {
 
@@ -506,7 +506,7 @@ public class BattleSystem {
         this.battleState = "ENDED";
     }
 
-    // --- SYNCHRONOUS RUN BATTLE (for ConsoleTestGame and unit tests) ---
+    // Synchronous battle loop used by automated verification tests
     public BattleOutcome runBattle(Player player, Enemy enemy, Scanner scanner) {
         startBattle(player, enemy);
         System.out.println("\n=========================================");

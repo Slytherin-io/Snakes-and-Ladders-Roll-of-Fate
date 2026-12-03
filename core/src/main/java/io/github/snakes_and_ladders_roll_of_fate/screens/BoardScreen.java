@@ -1018,7 +1018,7 @@ public class BoardScreen implements Screen {
         Color leatherHover    = Color.valueOf("#d8a46f");
         Color containerBorder = Color.valueOf("#854b25");
 
-        // --- 1. Left: INVENTORY Satchel Button ---
+        // Left HUD slot: Inventory satchel button
         Button.ButtonStyle satchelStyle = new Button.ButtonStyle();
         satchelStyle.up = UIUtils.createRoundedDrawable(250, 120, 20, leatherSolid, containerBorder, 3);
         satchelStyle.over = UIUtils.createRoundedDrawable(250, 120, 20, leatherHover, containerBorder, 3);
@@ -1059,7 +1059,7 @@ public class BoardScreen implements Screen {
             }
         });
 
-        // --- 1.5. Compact Active Class Skill Button (Beside Inventory Satchel) ---
+        // Active class skill button beside the inventory satchel
         Color cooldownSolid  = Color.valueOf("#7d5638");
         Color cooldownHover  = Color.valueOf("#8d6342");
         Color cooldownBorder = Color.valueOf("#54341e");
@@ -1137,7 +1137,7 @@ public class BoardScreen implements Screen {
             }
         });
 
-        // --- 2. Center: Big D6 "ROLL" Button ---
+        // Center HUD slot: Primary D6 roll button
         Button.ButtonStyle rollStyle = new Button.ButtonStyle();
         rollStyle.up = UIUtils.createRoundedDrawable(220, 120, 22, pillBrown, Color.valueOf("#5a2d0c"), 3);
         rollStyle.over = UIUtils.createRoundedDrawable(220, 120, 22, Color.valueOf("#9c572b"), Color.valueOf("#5a2d0c"), 3);
@@ -1171,7 +1171,7 @@ public class BoardScreen implements Screen {
             }
         });
 
-        // --- 3. Right: Active Player Status Card ---
+        // Right HUD slot: Active player status card
         Table statusCard = new Table();
         statusCard.setBackground(UIUtils.createRoundedDrawable(430, 120, 20, leatherSolid, containerBorder, 3));
 

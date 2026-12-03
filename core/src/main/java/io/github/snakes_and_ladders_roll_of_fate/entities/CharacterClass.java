@@ -39,13 +39,12 @@ public enum CharacterClass {
     private final String startingItemName;
     private final String startingItemDescription;
 
-    // --- NEW FIELDS ---
     private final String skillName;
     private final String skillDescription;
 
     CharacterClass(String name, String title, int baseHealth, int baseAttack, int baseDefense, int expBonus,
                    String perkDescription, String startingItemName, String startingItemDescription,
-                   String skillName, String skillDescription) { // <--- UPDATED CONSTRUCTOR
+                   String skillName, String skillDescription) {
         this.name = name;
         this.title = title;
         this.baseHealth = baseHealth;
@@ -59,7 +58,6 @@ public enum CharacterClass {
         this.skillDescription = skillDescription;
     }
 
-    // --- EXISTING GETTERS ---
     public String getName() { return name; }
     public String getTitle() { return title; }
     public int getBaseHealth() { return baseHealth; }
@@ -85,7 +83,6 @@ public enum CharacterClass {
         }
     }
 
-    // --- NEW GETTERS ---
     public String getSkillName() { return skillName; }
     public String getSkillDescription() { return skillDescription; }
 

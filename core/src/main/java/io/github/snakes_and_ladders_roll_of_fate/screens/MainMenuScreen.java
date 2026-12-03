@@ -624,7 +624,7 @@ public class MainMenuScreen implements Screen {
      * stats, locking mechanism (Approach A), and confirmation buttons.
      */
     private void buildCharacterSelectDialog(Color darkBrown, Color pillBrown) {
-        // --- 1. Top Badge (Dynamic: shows which player is picking) ---
+        // Top badge showing which player is currently picking
         characterBadge = new Label("PLAYER 1: SELECT HERO", new Label.LabelStyle(badgeFont, Color.WHITE));
         characterBadge.setAlignment(Align.center);
 
@@ -632,7 +632,7 @@ public class MainMenuScreen implements Screen {
         badgeTable.setBackground(UIUtils.createRoundedDrawable(420, 60, 20, pillBrown));
         badgeTable.add(characterBadge).pad(8, 35, 8, 35);
 
-        // --- 2. Carousel Row (< arrow, framed pedestal with sprite + lock stamp, > arrow) ---
+        // Carousel row with navigation arrows and framed character pedestal
         TextButton.TextButtonStyle arrowStyle = new TextButton.TextButtonStyle();
         arrowStyle.up = UIUtils.createRoundedDrawable(52, 52, 16, Color.valueOf("#9c572b"), Color.valueOf("#d8a46f"), 2);
         arrowStyle.over = UIUtils.createRoundedDrawable(52, 52, 16, Color.valueOf("#b36634"), Color.valueOf("#ffd54f"), 2);
@@ -699,7 +699,7 @@ public class MainMenuScreen implements Screen {
         rosterPipsRow = new Table();
         rosterPipsRow.center();
 
-        // --- 3. Structured Hero Header, Stat Pills & Inset Skill/Perk Card ---
+        // Hero header, stat pills, and skill/perk card
         charNameLabel  = new Label("TURTLE", new Label.LabelStyle(modeTitleFont, Color.valueOf("#361704")));
         charTitleLabel = new Label("Iron Guardian", new Label.LabelStyle(modeSubtitleFont, Color.valueOf("#7c441d")));
         charNameLabel.setAlignment(Align.center);
@@ -761,7 +761,7 @@ public class MainMenuScreen implements Screen {
         scrollStack.add(scrollBg);
         scrollStack.add(contentTable);
 
-        // --- 4. Bottom Action Buttons: BACK & ENTER ---
+        // Bottom action buttons: BACK and ENTER
         TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
         btnStyle.up = UIUtils.createRoundedDrawable(180, 52, 18, pillBrown);
         btnStyle.font = badgeFont;
@@ -839,7 +839,7 @@ public class MainMenuScreen implements Screen {
         bottomBtnTable.add(backButton).size(180, 52).padRight(30);
         bottomBtnTable.add(enterButton).size(180, 52);
 
-        // --- 5. Outer Character Select Table ---
+        // Outer character select overlay table
         characterSelectTable = new Table();
         characterSelectTable.setFillParent(true);
         characterSelectTable.setVisible(false);
