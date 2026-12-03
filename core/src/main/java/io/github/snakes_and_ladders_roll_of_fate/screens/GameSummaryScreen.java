@@ -202,7 +202,7 @@ public class GameSummaryScreen implements Screen {
         stage = new Stage(new ExtendViewport(1920, 1080));
         Gdx.input.setInputProcessor(stage);
 
-        // 1. Background Setup (Parallax sliced layers matched to ending tone)
+        // Background layer slices matched to victory or defeat tone
         if (endingType == EndingType.REBIRTH_TRIUMPH) {
             bgTexture   = game.getAssetManager().get(Assets.ACT1_BG);
             farSlice    = new TextureRegion(bgTexture, 7, 0, 1010, 264);
@@ -226,7 +226,7 @@ public class GameSummaryScreen implements Screen {
         whitePixelTex = new Texture(px);
         px.dispose();
 
-        // 2. Initialize Crisp Fredoka Fonts
+        // Typography and palette initialization
         Color goldColor = Color.valueOf("#ffd54f");
         Color warmAmber = Color.valueOf("#ffca80");
         Color accentTitle = getThemeAccentColor();
@@ -251,7 +251,7 @@ public class GameSummaryScreen implements Screen {
         pillMetricFont     = UIUtils.createFont("ui/Fredoka-Bold.ttf", 26, Color.WHITE);
         pillLabelFont      = UIUtils.createFont("ui/Fredoka-SemiBold.ttf", 14, Color.valueOf("#cfd8dc"));
 
-        // 3. Setup Animated Walking Hero Pedestal
+        // Walking hero animation pedestal
         CharacterClass heroClass = (hero != null) ? hero.getCharacterClass() : CharacterClass.CAT;
         if (heroClass == null) heroClass = CharacterClass.CAT;
 
@@ -267,7 +267,7 @@ public class GameSummaryScreen implements Screen {
         heroImage = new Image(new TextureRegionDrawable(frames[0]));
         heroImage.setScaling(Scaling.fit);
 
-        // 4. Construct Root Layout Table (1920x1080 canvas)
+        // Root layout structure (1920x1080 canvas)
         Table rootTable = new Table();
         rootTable.setFillParent(true);
         rootTable.pad(20, 40, 20, 40);
@@ -449,7 +449,7 @@ public class GameSummaryScreen implements Screen {
             // =========================================================================
             Table topSection = new Table();
 
-            // 1. Center Hero Pedestal
+            // Central hero pedestal card
             Table pedestalTable = new Table();
             pedestalTable.setBackground(UIUtils.createRoundedDrawable(500, 310, 14, cardBg, cardBorder, 2));
             pedestalTable.pad(10, 16, 10, 16);
@@ -475,7 +475,7 @@ public class GameSummaryScreen implements Screen {
             topSection.add(pedestalTable).size(500, 310).center();
             table.add(topSection).center().padTop(10).padBottom(18).row();
 
-            // 2. Row of 3 Highlight Pills
+            // Expedition highlight summary metrics
             Table pillsRow = new Table();
             pillsRow.add(buildHighlightPill("EXPEDITION PACING", displayTurns + " TURNS", "Collective party turns", Color.valueOf("#ffd54f"), 320, 84)).padRight(20);
             pillsRow.add(buildHighlightPill("COMBAT VALOR", displaySlain + (displaySlain == 1 ? " BEAST" : " BEASTS"), "Party serpents slain", Color.valueOf("#ff8a80"), 320, 84)).padRight(20);
@@ -483,7 +483,7 @@ public class GameSummaryScreen implements Screen {
 
             table.add(pillsRow).center().padBottom(20).row();
 
-            // 3. Companion Recognition Lineup (Excluding the spotlighted winner on the pedestal)
+            // Companion recognition cards for party members
             List<Player> companions = new ArrayList<>();
             for (Player p : party) {
                 if (p != hero) {
@@ -611,7 +611,7 @@ public class GameSummaryScreen implements Screen {
         Color cardBg = getThemeCardBg();
         Color cardBorder = getThemeCardBorder();
 
-        // 1. Hero Pedestal Card
+        // Hero pedestal profile card
         Drawable pedestalDrawable = UIUtils.createRoundedDrawable(570, 340, 14, cardBg, cardBorder, 2);
         Table pedestalTable = new Table();
         pedestalTable.setBackground(pedestalDrawable);
@@ -656,7 +656,7 @@ public class GameSummaryScreen implements Screen {
 
         col.add(pedestalTable).width(570).height(340).padBottom(14).row();
 
-        // 2. Bardic Narrative Card
+        // Bardic narrative chronicle card
         Drawable chronicleDrawable = UIUtils.createRoundedDrawable(570, 466, 14, cardBg, cardBorder, 2);
         Table chronicleTable = new Table();
         chronicleTable.setBackground(chronicleDrawable);
@@ -880,7 +880,7 @@ public class GameSummaryScreen implements Screen {
     private Table buildBottomActions() {
         Table table = new Table();
 
-        // 1. PLAY AGAIN Button (Primary Call to Action - Warm tavern leather with gold border)
+        // Play Again CTA button (restarts expedition with active party classes)
         TextButton.TextButtonStyle playAgainStyle = new TextButton.TextButtonStyle();
         playAgainStyle.up = UIUtils.createRoundedDrawable(280, 60, 14, Color.valueOf("#854b25"), Color.valueOf("#ffd54f"), 2);
         playAgainStyle.over = UIUtils.createRoundedDrawable(280, 60, 14, Color.valueOf("#a66032"), Color.valueOf("#ffe082"), 2);
@@ -904,7 +904,7 @@ public class GameSummaryScreen implements Screen {
             }
         });
 
-        // 2. VIEW SUMMARY / BACK TO OUTCOME Toggle Button (Secondary Utility - Rich mahogany with amber border)
+        // View Summary / Outcome toggle button
         TextButton.TextButtonStyle toggleStyle = new TextButton.TextButtonStyle();
         toggleStyle.up = UIUtils.createRoundedDrawable(420, 60, 14, Color.valueOf("#54280e"), Color.valueOf("#c89259"), 2);
         toggleStyle.over = UIUtils.createRoundedDrawable(420, 60, 14, Color.valueOf("#6d3b17"), Color.valueOf("#ffd54f"), 2);
@@ -923,7 +923,7 @@ public class GameSummaryScreen implements Screen {
             }
         });
 
-        // 3. REPLAY EPILOGUE Button (Allows reviewing the storybook ending anytime)
+        // Replay Epilogue storybook button
         TextButton.TextButtonStyle epilogueStyle = new TextButton.TextButtonStyle();
         epilogueStyle.up = UIUtils.createRoundedDrawable(260, 60, 14, Color.valueOf("#261933"), Color.valueOf("#a779c2"), 2);
         epilogueStyle.over = UIUtils.createRoundedDrawable(260, 60, 14, Color.valueOf("#3b2650"), Color.valueOf("#ffd54f"), 2);
@@ -942,7 +942,7 @@ public class GameSummaryScreen implements Screen {
             }
         });
 
-        // 4. MAIN MENU Button (Navigation - Dark leather with muted border)
+        // Main Menu navigation button
         TextButton.TextButtonStyle menuStyle = new TextButton.TextButtonStyle();
         menuStyle.up = UIUtils.createRoundedDrawable(240, 60, 14, Color.valueOf("#4a2307"), Color.valueOf("#854b25"), 2);
         menuStyle.over = UIUtils.createRoundedDrawable(240, 60, 14, Color.valueOf("#5e2e0a"), Color.valueOf("#c89259"), 2);
@@ -1024,7 +1024,7 @@ public class GameSummaryScreen implements Screen {
         batch.setProjectionMatrix(stage.getViewport().getCamera().combined);
         batch.begin();
 
-        // 1. Subterranean foundation
+        // Subterranean foundation
         Color subColor = (endingType == EndingType.REBIRTH_TRIUMPH)
             ? Color.valueOf("#181822")
             : ((endingType == EndingType.PEACEFUL_REST) ? Color.valueOf("#0f172a") : Color.valueOf("#2e1534"));
@@ -1034,22 +1034,22 @@ public class GameSummaryScreen implements Screen {
         }
         batch.setColor(Color.WHITE);
 
-        // 2. Far Canopy (Backdrop)
+        // Far canopy backdrop
         if (farSlice != null) {
             drawTiledLayer(batch, farSlice, 110f, 980f, viewW);
         }
 
-        // 3. Midground Silhouettes
+        // Midground silhouette layer
         if (midSlice != null) {
             drawTiledLayer(batch, midSlice, 140f, 560f, viewW);
         }
 
-        // 4. Foreground Ground Platform
+        // Foreground terrain platform
         if (groundSlice != null) {
             drawTiledLayer(batch, groundSlice, 0f, 220f, viewW);
         }
 
-        // 5. Dark Vignette / Contrast Wash for UI legibility
+        // Dark contrast vignette for UI legibility
         Color washColor = (endingType == EndingType.REBIRTH_TRIUMPH)
             ? Color.valueOf("#120b06ba")
             : ((endingType == EndingType.PEACEFUL_REST) ? Color.valueOf("#0b1120be") : Color.valueOf("#180606c4"));

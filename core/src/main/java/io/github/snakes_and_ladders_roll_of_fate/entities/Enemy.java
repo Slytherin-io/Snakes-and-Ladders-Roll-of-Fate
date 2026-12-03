@@ -17,7 +17,6 @@ public class Enemy extends Entity {
         return reward;
     }
 
-    // Getters and Setters
     public String getEnemyType() { return enemyType; }
 
     public String getBehavior() { return behavior; }

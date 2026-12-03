@@ -74,9 +74,9 @@ public class UIUtils {
         pixmap.fill(); // Clear with transparency to prevent dirty pixels
 
         if (borderColor != null && borderWidth > 0) {
-            // 1. Draw outer solid rounded rectangle with border color
+            // Draw outer border rounded rectangle
             drawRoundedRect(pixmap, 0, 0, width, height, radius, borderColor);
-            // 2. Draw inner solid rounded rectangle with fill color
+            // Inset inner fill rounded rectangle
             int innerR = Math.max(1, radius - borderWidth);
             drawRoundedRect(pixmap, borderWidth, borderWidth, width - 2 * borderWidth, height - 2 * borderWidth, innerR, fillColor);
         } else {

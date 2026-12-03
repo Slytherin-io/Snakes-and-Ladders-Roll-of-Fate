@@ -68,7 +68,6 @@ public class Event {
         chosen.execute(player);
     }
 
-    // Getters and Setters
     public String getTitle() { return title; }
     public String getDescription() { return description; }
     public EventCategory getCategory() { return category; }

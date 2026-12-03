@@ -185,7 +185,7 @@ public class RunTracker {
 
         Set<String> usedAccolades = new HashSet<>();
 
-        // 1. First Pass: Crown the Champion who reached the Throne
+        // Primary accolade: Crown the adventurer who reached the summit throne
         for (Player p : players) {
             PlayerStats ps = getOrCreateStats(p);
             if (ps.isReachedThrone()) {
@@ -195,7 +195,7 @@ public class RunTracker {
             }
         }
 
-        // 2. Second Pass: Assign distinct superlatives to remaining players based on strongest merits
+        // Secondary accolades: Assign distinct superlative titles to party companions based on strongest feats
         for (Player p : players) {
             PlayerStats ps = getOrCreateStats(p);
             if (ps.isReachedThrone()) continue; // Already crowned

@@ -175,7 +175,6 @@ public class Item {
         return this.secondaryEffectType != null;
     }
 
-    // Getters and Setters
     public String getName() { return name; }
     public int getAmount() { return amount; }
     public void setAmount(int amount) { this.amount = amount; }
