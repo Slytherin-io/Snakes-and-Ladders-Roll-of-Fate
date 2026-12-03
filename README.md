@@ -404,7 +404,7 @@ cd Snakes-and-Ladders-Roll-of-Fate
   </table>
 </div>
 
-See [`docs/STRUCTURE.md`](docs/STRUCTURE.md), [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md), and [`docs/devlogs/`](docs/devlogs/) for full architectural notes and sprint history.
+See [`CREDITS.md`](CREDITS.md) for asset attributions, and [`docs/STRUCTURE.md`](docs/STRUCTURE.md), [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md), and [`docs/devlogs/`](docs/devlogs/) for architectural notes and sprint history.
 
 <div align="center">
   <img src="assets/img/icon_dice_d6.png" alt="D6" width="36" />
