@@ -236,6 +236,33 @@ public interface ClassSkill {
 
 </details>
 
+<details>
+<summary><strong>Project Structure</strong> &mdash; <em>Modules, packages, and asset layout</em></summary>
+
+```text
+Snakes-and-Ladders-Roll-of-Fate/
+├── assets/
+│   ├── audio/              # Act music tracks (MP3) and procedural SFX (OGG)
+│   ├── img/                # Hero & serpent sprites, bosses, items, UI icons, team avatars
+│   ├── screenshots/        # Verified gameplay and UI screenshots
+│   ├── ui/                 # Fonts (Fredoka, Quicksand, Sniglet) and Scene2D skin
+│   └── video/              # Main menu background video (MP4 / WebM)
+├── core/                   # Shared libGDX game logic & verification suites
+│   └── src/main/java/.../  # audio, board, entities, items, screens, skills, systems, ui
+├── lwjgl3/                 # Desktop launcher (1280x720 window, F11 fullscreen) & Construo config
+├── docs/
+│   ├── devlogs/            # 39 sequential sprint devlogs (devlog-01 to devlog-39)
+│   ├── CONTRIBUTING.md     # Branching strategy & commit guidelines
+│   └── STRUCTURE.md        # Detailed class architecture & diagrams
+├── scripts/                # Node.js procedural SFX synthesis scripts
+├── CREDITS.md              # Asset, music, font, and AI-assisted art attributions
+├── build.gradle            # Multi-project Gradle configuration (Java 8)
+├── gradle.properties       # libGDX 1.14.2, LWJGL 3.4.3, version 1.0.0
+└── settings.gradle         # Subprojects (:lwjgl3, :core)
+```
+
+</details>
+
 ---
 
 <a id="setting-forth"></a>
@@ -404,9 +431,23 @@ cd Snakes-and-Ladders-Roll-of-Fate
   </table>
 </div>
 
+<details>
+<summary><strong>AI Usage Disclosure</strong> &mdash; <em>Transparency on AI-assisted tools and assets</em></summary>
+<br />
+
+* **Visual Assets:** Board parallax backgrounds, ending epilogue slides, and *The Dawn Warden* boss sprite were AI-generated and refined by the team; the main title logo was refined by AI. Playable hero sprites (`Cat`, `Turtle`, `Fox`, `Raccoon`) and serpent enemies were hand-drawn by **Dorothy Anne R. Domanico**.
+* **Development &amp; Documentation:** AI coding assistants were used to help draft boilerplate, troubleshoot bugs, and polish documentation (`README.md`, `CREDITS.md`, and devlogs). All OOP architecture, gameplay logic, and final code were reviewed, tested, and verified by **Team Slytherin**.
+
+</details>
+
 See [`CREDITS.md`](CREDITS.md) for asset attributions, and [`docs/STRUCTURE.md`](docs/STRUCTURE.md), [`docs/CONTRIBUTING.md`](docs/CONTRIBUTING.md), and [`docs/devlogs/`](docs/devlogs/) for architectural notes and sprint history.
 
+<hr />
+
 <div align="center">
-  <img src="assets/img/icon_dice_d6.png" alt="D6" width="36" />
+  <img src="assets/img/menu_title.png" alt="Snakes and Ladders: Roll of Fate" width="240" />
+  <p>
+    Made with <img src="assets/img/icon_dice_d6.png" alt="D6" width="18" align="absmiddle" /> and <img src="assets/img/icon_heart.png" alt="Heart" width="18" align="absmiddle" /> by <strong>Team Slytherin</strong> &middot; BatStateU &middot; CS-2103 &middot; 2026
+  </p>
   <p><sub><em>May the ladders rise to meet your stride, and may the Dawn Warden yield at the hundredth stone.</em></sub></p>
 </div>
